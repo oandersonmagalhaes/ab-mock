@@ -1,0 +1,96 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { CodeEditor } from './CodeEditor';
+
+export function MockEditor({ env, mock, onSaved, onDeleted }:{
+  env: string;
+  mock: any;
+  onSaved: () => void;
+  onDeleted: () => void;
+}) {
+  const [form, setForm] = useState(mock);
+  const [etag, setEtag] = useState<string|undefined>(undefined);
+
+  useEffect(() => setForm(mock), [mock?.id]);
+
+  useEffect(() => {
+    const handler = () => save();
+    window.addEventListener('mock-save', handler as EventListener);
+    return () => window.removeEventListener('mock-save', handler as EventListener);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, etag]);
+
+  const save = async () => {
+    try { JSON.parse(form.headersJson || '{}'); }
+    catch { alert('Headers precisam ser JSON válido.'); return; }
+
+    const res = await fetch(`/api/admin/mocks/${mock.id}`, {
+      method: 'PATCH',
+      headers: {
+        'content-type': 'application/json',
+        ...(etag ? { 'if-match': etag } : {})
+      },
+      body: JSON.stringify(form),
+    });
+    if (res.status === 409) { alert('Conflito de versão: recarregando...'); onSaved(); return; }
+    setEtag(res.headers.get('etag') || undefined);
+    if (res.ok) onSaved();
+  };
+
+  const del = async () => {
+    if (!confirm('Deseja remover este mock?')) return;
+    const res = await fetch(`/api/admin/mocks/${mock.id}`, { method: 'DELETE' });
+    if (res.ok) onDeleted();
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
+               value={form.method} onChange={e=>setForm({...form, method:e.target.value.toUpperCase()})}/>
+        <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
+               value={form.path} onChange={e=>setForm({...form, path:e.target.value})}/>
+        <input type="number" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
+               value={form.status} onChange={e=>setForm({...form, status: parseInt(e.target.value,10)})}/>
+        <input type="number" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
+               value={form.delayMs} onChange={e=>setForm({...form, delayMs: parseInt(e.target.value,10)||0})}/>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={form.enabled} onChange={e=>setForm({...form, enabled: e.target.checked})}/>
+          <span>Ativo</span>
+        </label>
+      </div>
+
+      <div>
+        <div className="text-sm mb-1 opacity-75">Headers (JSON)</div>
+        <CodeEditor
+          storageKey={`headers:${mock.id}`}
+          language="json"
+          height={160}
+          value={form.headersJson}
+          onChange={(v)=>setForm({...form, headersJson:v})}
+        />
+      </div>
+
+      <div>
+        <div className="text-sm mb-1 opacity-75">Body Template (Handlebars)</div>
+        <CodeEditor
+          storageKey={`body:${mock.id}`}
+          language="handlebars"
+          height={300}
+          value={form.bodyTemplate}
+          onChange={(v)=>setForm({...form, bodyTemplate:v})}
+        />
+        <div className="text-xs opacity-60 mt-1">
+          Use <code>{'{{params.id}}'}</code>, <code>{'{{now}}'}</code>, <code>{'{{json query}}'}</code>. (Ctrl/Cmd+S para salvar)
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <button onClick={save} className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2">Salvar</button>
+        <button onClick={del} className="bg-red-600 hover:bg-red-700 rounded px-4 py-2">Excluir</button>
+        <a className="ml-auto underline text-zinc-300" target="_blank" href={`/mock/hello?env=${env}`}>Testar /mock/...</a>
+      </div>
+    </div>
+  );
+}
