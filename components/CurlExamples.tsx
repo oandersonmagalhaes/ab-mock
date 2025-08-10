@@ -2,17 +2,31 @@
 import { useMemo, useState } from "react";
 import { buildCurlExamples } from "@/lib/curl";
 
-export function CurlExamples({ env, method, path, whenJson }: { env: string; method: string; path: string; whenJson: string }) {
+export function CurlExamples({
+  env,
+  collectionSlug,
+  method,
+  path,
+  whenJson,
+}: {
+  env: string;
+  collectionSlug: string; // ⬅️ NOVO
+  method: string;
+  path: string;
+  whenJson: string;
+}) {
   const [copied, setCopied] = useState<number | null>(null);
   const cmds = useMemo(
     () =>
       buildCurlExamples({
+        env,
+        collectionSlug,
         method,
         path,
         whenJson,
         baseUrl: typeof window !== "undefined" ? window.location.origin : "http://localhost:3000",
       }),
-    [env, method, path, whenJson]
+    [env, collectionSlug, method, path, whenJson]
   );
 
   const copy = async (i: number) => {

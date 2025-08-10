@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { RuleEditor } from "./RuleEditor";
 
-export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; mock: any; onSaved: () => void; onDeleted: () => void }) {
+export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { env: string; collectionSlug: string; mock: any; onSaved: () => void; onDeleted: () => void }) {
   const [form, setForm] = useState(mock);
   const [etag, setEtag] = useState<string | undefined>(undefined);
   const [rules, setRules] = useState<any[]>(mock.rules || []);
@@ -209,6 +209,7 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
                 <RuleEditor
                   rule={r}
                   env={env}
+                  collectionSlug={collectionSlug}
                   routeMethod={form.method}
                   routePath={form.path}
                   selected={selectedRuleId === r.id}

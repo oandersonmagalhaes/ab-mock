@@ -9,6 +9,7 @@ export function RuleEditor({
   routeMethod,
   routePath,
   env,
+  collectionSlug,
   selected,
   onSelect,
   onChange,
@@ -18,6 +19,7 @@ export function RuleEditor({
   routeMethod: string;
   routePath: string;
   env: string;
+  collectionSlug: string;
   selected: boolean;
   onSelect: () => void;
   onChange: (r: any) => void;
@@ -97,7 +99,7 @@ export function RuleEditor({
               },
               {
                 label: "cURL",
-                content: <CurlExamples env={env} method={routeMethod} path={routePath} whenJson={r.whenJson || "{}"} />,
+                content: <CurlExamples env={env} collectionSlug={collectionSlug} method={routeMethod} path={routePath} whenJson={r.whenJson || "{}"} />,
               },
             ]}
           />

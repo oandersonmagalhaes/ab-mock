@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { MockEditor } from "@/components/MockEditor";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+
+type Mock = {
+  id: string;
+  method: string;
+  path: string;
+  status: number;
+  delayMs: number;
+  headersJson: string;
+  bodyTemplate: string;
+  enabled: boolean;
+  version: number;
+};
+
+export default function CollectionPage() {
+  const params = useParams<{ slug: string }>();
+  const slug = params.slug;
+  const [env] = useState("dev");
+  const [list, setList] = useState<Mock[]>([]);
+  const [sel, setSel] = useState<Mock | null>(null);
+
+  const load = async () => {
+    const res = await fetch(`/api/admin/mocks?env=${env}&collection=${slug}`, { cache: "no-store" });
+    const data = await res.json();
+    setList(data);
+    if (sel) setSel(data.find((m: Mock) => m.id === sel.id) || null);
+  };
+
+  useEffect(() => {
+    load();
+  }, [env, slug]);
+
+  useEffect(() => {
+    const es = new EventSource("/api/rt/stream");
+    es.onmessage = () => load();
+    return () => es.close();
+  }, []);
+
+  return (
+    <main className="p-6 max-w-6xl mx-auto">
+      <header className="flex items-center gap-4 mb-6">
+        <Link href="/" className="text-zinc-400 hover:text-zinc-200">
+          ← Collections
+        </Link>
+        <h1 className="text-2xl font-semibold">
+          <span className="text-emerald-400 cursor-default">{slug}</span>
+        </h1>
+        <button
+          className="ml-auto bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2"
+          onClick={async () => {
+            const res = await fetch("/api/admin/mocks", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                envName: env,
+                collectionSlug: slug,
+                method: "GET",
+                path: "/hello",
+                status: 200,
+                delayMs: 0,
+                headersJson: '{"content-type":"application/json"}',
+                bodyTemplate: "",
+              }),
+            });
+            if (res.ok) load();
+          }}
+        >
+          Novo mock
+        </button>
+      </header>
+
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <aside className="md:col-span-1 space-y-2">
+          {list.map((m) => (
+            <button key={m.id} onClick={() => setSel(m)} className={`w-full text-left border rounded px-3 py-2 ${sel?.id === m.id ? "border-emerald-500" : "border-zinc-700"} hover:border-zinc-500`}>
+              <div className="text-sm opacity-75">{m.method}</div>
+              <div className="font-mono truncate">{m.path}</div>
+            </button>
+          ))}
+        </aside>
+
+        <section className="md:col-span-2">
+          {sel ? (
+            <MockEditor
+              env={env}
+              mock={sel}
+              collectionSlug={slug}
+              onSaved={load}
+              onDeleted={() => {
+                setSel(null);
+                load();
+              }}
+            />
+          ) : (
+            <div className="text-zinc-400">Selecione um mock para editar</div>
+          )}
+        </section>
+      </section>
+    </main>
+  );
+}

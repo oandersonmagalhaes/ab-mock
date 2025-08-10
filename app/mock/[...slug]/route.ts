@@ -12,14 +12,23 @@ async function getEnvName(req: NextRequest) {
 
 async function ALL(req: NextRequest, { params }: { params: { slug: string[] } }) {
   const envName = await getEnvName(req);
-  const pathname = "/" + (params.slug?.join("/") ?? "");
   const method = req.method.toUpperCase();
 
   const env = await prisma.environment.findFirst({ where: { name: envName }, select: { id: true } });
   if (!env) return NextResponse.json({ error: "env not found" }, { status: 404 });
 
+  const parts = params.slug || [];
+  if (parts.length === 0) {
+    return NextResponse.json({ error: "collection_required" }, { status: 400 });
+  }
+  const collectionSlug = parts[0];
+  const pathname = "/" + parts.slice(1).join("/"); // path relativo da rota (ex.: /hello)
+
+  const col = await prisma.collection.findUnique({ where: { slug: collectionSlug }, select: { id: true } });
+  if (!env || !col) return NextResponse.json({ error: "env_or_collection_not_found" }, { status: 404 });
+
   const candidates = await prisma.mockRoute.findMany({
-    where: { environmentId: env.id, method, enabled: true },
+    where: { environmentId: env.id, collectionId: col.id, method, enabled: true },
     orderBy: [{ path: "desc" }, { updatedAt: "desc" }],
   });
 
