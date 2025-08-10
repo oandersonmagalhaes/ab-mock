@@ -3,30 +3,31 @@ type CondVal = string | number | boolean | { $eq?: any; $ne?: any; $in?: any[]; 
 
 export function buildCurlExamples(opts: {
   baseUrl?: string; // ex: http://localhost:3000
+  env?: string; // ex: dev
+  collectionSlug: string; // ex: sistemabm   ⬅️ NOVO
   method: string; // ex: GET
-  path: string; // ex: /sbm/:id/bookings
+  path: string; // ex: /hello  (relativo dentro da collection)
   whenJson: string; // JSON com condições
 }): string[] {
-  const { baseUrl = "http://localhost:3000", method } = opts;
+  const { baseUrl = "http://localhost:3000", method, collectionSlug } = opts;
   const when = safeJson(opts.whenJson, {}) as any;
+
   const params: Record<string, any> = sampleDomain(when.params);
   const query: Record<string, any> = sampleDomain(when.query);
   const headers: Record<string, any> = sampleHeaders(when.headers);
 
-  // monta path com :params
-  let path = opts.path;
+  let path = opts.path || "/";
+  if (!path.startsWith("/")) path = `/${path}`;
   path = path.replace(/:([A-Za-z0-9_]+)/g, (_, k) => encodeURIComponent(params?.[k] ?? `sample-${k}`));
 
-  // querystring
   const qs = new URLSearchParams({ ...Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)])) }).toString();
-  const url = `${baseUrl}/mock${path}${qs ? `?${qs}` : ""}`;
+
+  const url = `${baseUrl}/mock/${encodeURIComponent(collectionSlug)}${path}${qs ?? "" ? `?${qs}` : ""}`;
 
   const lines = [`curl -i \\`, `  -X ${method.toUpperCase()} \\`];
 
-  // headers
   Object.entries(headers).forEach(([k, v]) => lines.push(`  -H '${k}: ${v}' \\`));
 
-  // corpo (se houver condições em body, gera um JSON mínimo)
   const body = sampleDomain(when.body);
   if (body && Object.keys(body).length > 0 && ["POST", "PUT", "PATCH"].includes(method.toUpperCase())) {
     if (!headers["Content-Type"] && !headers["content-type"]) {
@@ -38,12 +39,10 @@ export function buildCurlExamples(opts: {
   lines.push(`  '${url}'`);
   const primary = lines.join("\n");
 
-  // se a regra for "auth != Bearer 123", também gera um exemplo alternativo com header inválido explícito
   const alt: string[] = [];
   const authCond = when?.headers?.authorization as CondVal | undefined;
   if (authCond && typeof authCond === "object" && "$ne" in authCond) {
-    const authBad = (authCond as any)["$ne"];
-    const bad = [`curl -i \\`, `  -X ${method.toUpperCase()} \\`, `  -H 'Authorization: ${typeof authBad === "string" ? "Bearer xxx" : "Bearer something"}' \\`, `  '${url}'`].join("\n");
+    const bad = [`curl -i \\`, `  -X ${method.toUpperCase()} \\`, `  -H 'Authorization: Bearer xxx' \\`, `  '${url}'`].join("\n");
     alt.push(bad);
   }
 
