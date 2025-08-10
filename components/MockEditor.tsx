@@ -104,10 +104,6 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
       <div className="grid grid-cols-2 gap-3">
         <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value.toUpperCase() })} />
         <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.path} onChange={(e) => setForm({ ...form, path: e.target.value })} />
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
-          <span>Ativo</span>
-        </label>
       </div>
 
       <div className="mt-6 space-y-2">
