@@ -102,7 +102,15 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
-        <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value.toUpperCase() })} />
+        <select className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+          <option value="HEAD">HEAD</option>
+          <option value="OPTIONS">OPTIONS</option>
+        </select>
         <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.path} onChange={(e) => setForm({ ...form, path: e.target.value })} />
       </div>
 
