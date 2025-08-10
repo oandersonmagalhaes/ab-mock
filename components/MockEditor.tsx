@@ -7,6 +7,7 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
   const [form, setForm] = useState(mock);
   const [etag, setEtag] = useState<string | undefined>(undefined);
   const [rules, setRules] = useState<any[]>(mock.rules || []);
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null);
 
   // carrega detalhes (inclui rules) quando muda o mock.id
   const loadDetails = async () => {
@@ -72,8 +73,6 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
       <div className="grid grid-cols-2 gap-3">
         <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value.toUpperCase() })} />
         <input className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.path} onChange={(e) => setForm({ ...form, path: e.target.value })} />
-        <input type="number" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.status} onChange={(e) => setForm({ ...form, status: parseInt(e.target.value, 10) })} />
-        <input type="number" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.delayMs} onChange={(e) => setForm({ ...form, delayMs: parseInt(e.target.value, 10) || 0 })} />
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
           <span>Ativo</span>
@@ -114,7 +113,7 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
         </div>
 
         <div onDragOver={(e) => e.preventDefault()} className="space-y-3">
-          {rules.map((r: any, idx: number) => (
+          {(rules || []).map((r: any, idx: number) => (
             <div
               key={r.id}
               draggable
@@ -127,7 +126,6 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
                 const [moved] = arr.splice(from, 1);
                 arr.splice(to, 0, moved);
                 setRules(arr); // otimista
-
                 const res = await fetch("/api/admin/rules/reorder", {
                   method: "POST",
                   headers: { "content-type": "application/json" },
@@ -140,6 +138,11 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
             >
               <RuleEditor
                 rule={r}
+                env={env}
+                routeMethod={form.method}
+                routePath={form.path}
+                selected={selectedRuleId === r.id}
+                onSelect={() => setSelectedRuleId(selectedRuleId === r.id ? null : r.id)}
                 onChange={async (nr) => {
                   setRules((prev) => prev.map((x) => (x.id === r.id ? nr : x))); // otimista
                   const res = await fetch(`/api/admin/rules/${r.id}`, {
@@ -163,16 +166,13 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 justify-center">
         <button onClick={save} className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2">
           Salvar
         </button>
         <button onClick={del} className="bg-red-600 hover:bg-red-700 rounded px-4 py-2">
           Excluir
         </button>
-        <a className="ml-auto underline text-zinc-300" target="_blank" href={`/mock/hello?env=${env}`}>
-          Testar /mock/...
-        </a>
       </div>
     </div>
   );
