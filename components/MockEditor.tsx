@@ -8,7 +8,38 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
   const [etag, setEtag] = useState<string | undefined>(undefined);
   const [rules, setRules] = useState<any[]>(mock.rules || []);
   const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const [dragPos, setDragPos] = useState<"top" | "bottom" | null>(null);
 
+  function setNiceDragImage(e: React.DragEvent) {
+    const node = (e.currentTarget as HTMLElement).cloneNode(true) as HTMLElement;
+    node.style.cssText = `
+    width: ${Math.min((e.currentTarget as HTMLElement).offsetWidth, 560)}px;
+    pointer-events: none;
+    opacity: 0.9;
+    transform: scale(0.98);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    background: #111827; color: #e5e7eb; padding: 8px;
+  `;
+    document.body.appendChild(node);
+    e.dataTransfer.setDragImage(node, 20, 10);
+    setTimeout(() => node.remove(), 0);
+  }
+  function computeEdge(e: React.DragEvent<HTMLElement>) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    return y < rect.height / 2 ? "top" : "bottom";
+  }
+  async function persistOrder(newOrderIds: string[]) {
+    const res = await fetch("/api/admin/rules/reorder", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ routeId: mock.id, order: newOrderIds }),
+    });
+    if (!res.ok) alert("Falha ao reordenar regras");
+  }
   // carrega detalhes (inclui rules) quando muda o mock.id
   const loadDetails = async () => {
     const res = await fetch(`/api/admin/mocks/${mock.id}`, { cache: "no-store" });
@@ -103,7 +134,6 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
                 alert("Falha ao criar regra: " + err);
                 return;
               }
-              // atualiza localmente sem depender do pai
               await loadDetails();
               onSaved();
             }}
@@ -113,56 +143,120 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
         </div>
 
         <div onDragOver={(e) => e.preventDefault()} className="space-y-3">
-          {(rules || []).map((r: any, idx: number) => (
+          {(rules || []).map((r: any, idx: number) => {
+            const isDragging = dragFrom === idx;
+            const showTop = dragOver === idx && dragPos === "top";
+            const showBottom = dragOver === idx && dragPos === "bottom";
+
+            return (
+              <div
+                key={r.id}
+                className={`relative transition-transform ${isDragging ? "opacity-60 scale-[0.99]" : ""}`}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", String(idx));
+                  setDragFrom(idx);
+                  setNiceDragImage(e);
+                }}
+                onDragEnd={() => {
+                  setDragFrom(null);
+                  setDragOver(null);
+                  setDragPos(null);
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(idx);
+                  setDragPos(computeEdge(e));
+                  e.dataTransfer.dropEffect = "move";
+                }}
+                onDragLeave={() => {
+                  setDragOver(null);
+                  setDragPos(null);
+                }}
+                onDrop={async (e) => {
+                  const from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+                  const edge = dragPos || "bottom";
+                  let to = idx + (edge === "bottom" ? 1 : 0);
+                  if (Number.isNaN(from) || from === to || from + 1 === to) {
+                    setDragFrom(null);
+                    setDragOver(null);
+                    setDragPos(null);
+                    return;
+                  }
+                  const arr = [...rules];
+                  const [moved] = arr.splice(from, 1);
+                  if (from < to) to = to - 1;
+                  arr.splice(to, 0, moved);
+                  setRules(arr);
+
+                  await persistOrder(arr.map((x: any) => x.id));
+                  await loadDetails();
+                  onSaved();
+
+                  setDragFrom(null);
+                  setDragOver(null);
+                  setDragPos(null);
+                }}
+              >
+                {showTop && <div className="absolute -top-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />}
+                {showBottom && <div className="absolute -bottom-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />}
+
+                <RuleEditor
+                  rule={r}
+                  env={env}
+                  routeMethod={form.method}
+                  routePath={form.path}
+                  selected={selectedRuleId === r.id}
+                  onSelect={() => setSelectedRuleId(selectedRuleId === r.id ? null : r.id)}
+                  onChange={async (nr) => {
+                    setRules((prev) => prev.map((x) => (x.id === r.id ? nr : x))); // otimista
+                    const res = await fetch(`/api/admin/rules/${r.id}`, {
+                      method: "PATCH",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify(nr),
+                    });
+                    if (!res.ok) alert("Falha ao salvar a regra");
+                    await loadDetails();
+                    onSaved();
+                  }}
+                  onDelete={async () => {
+                    const res = await fetch(`/api/admin/rules/${r.id}`, { method: "DELETE" });
+                    if (!res.ok) alert("Falha ao excluir a regra");
+                    await loadDetails();
+                    onSaved();
+                  }}
+                />
+              </div>
+            );
+          })}
+
+          {Boolean(rules?.length) && (
             <div
-              key={r.id}
-              draggable
-              onDragStart={(e) => e.dataTransfer.setData("text/plain", String(idx))}
+              className="h-6 relative"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(rules.length - 1);
+                setDragPos("bottom");
+              }}
               onDrop={async (e) => {
                 const from = parseInt(e.dataTransfer.getData("text/plain"), 10);
-                const to = idx;
-                if (Number.isNaN(from) || from === to) return;
+                if (Number.isNaN(from) || from === rules.length - 1) return;
                 const arr = [...rules];
                 const [moved] = arr.splice(from, 1);
-                arr.splice(to, 0, moved);
-                setRules(arr); // otimista
-                const res = await fetch("/api/admin/rules/reorder", {
-                  method: "POST",
-                  headers: { "content-type": "application/json" },
-                  body: JSON.stringify({ routeId: mock.id, order: arr.map((x: any) => x.id) }),
-                });
-                if (!res.ok) alert("Falha ao reordenar regras");
+                arr.push(moved);
+                setRules(arr);
+                await persistOrder(arr.map((x: any) => x.id));
                 await loadDetails();
                 onSaved();
+                setDragFrom(null);
+                setDragOver(null);
+                setDragPos(null);
               }}
             >
-              <RuleEditor
-                rule={r}
-                env={env}
-                routeMethod={form.method}
-                routePath={form.path}
-                selected={selectedRuleId === r.id}
-                onSelect={() => setSelectedRuleId(selectedRuleId === r.id ? null : r.id)}
-                onChange={async (nr) => {
-                  setRules((prev) => prev.map((x) => (x.id === r.id ? nr : x))); // otimista
-                  const res = await fetch(`/api/admin/rules/${r.id}`, {
-                    method: "PATCH",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify(nr),
-                  });
-                  if (!res.ok) alert("Falha ao salvar a regra");
-                  await loadDetails();
-                  onSaved();
-                }}
-                onDelete={async () => {
-                  const res = await fetch(`/api/admin/rules/${r.id}`, { method: "DELETE" });
-                  if (!res.ok) alert("Falha ao excluir a regra");
-                  await loadDetails();
-                  onSaved();
-                }}
-              />
+              {dragPos === "bottom" && dragOver === rules.length - 1 && <div className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 rounded" />}
             </div>
-          ))}
+          )}
         </div>
       </div>
 
