@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CodeEditor } from "./CodeEditor";
 import { RuleEditor } from "./RuleEditor";
 
 export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; mock: any; onSaved: () => void; onDeleted: () => void }) {
@@ -79,11 +78,6 @@ export function MockEditor({ env, mock, onSaved, onDeleted }: { env: string; moc
           <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />
           <span>Ativo</span>
         </label>
-      </div>
-
-      <div>
-        <div className="text-sm mb-1 opacity-75">Headers (JSON)</div>
-        <CodeEditor storageKey={`headers:${mock.id}`} language="json" height={160} value={form.headersJson} onChange={(v) => setForm({ ...form, headersJson: v })} />
       </div>
 
       <div className="mt-6 space-y-2">
