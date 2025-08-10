@@ -26,9 +26,9 @@ model Environment {
 }
 
 model MockRoute {
-  id            String       @id @default(cuid())
+  id            String      @id @default(cuid())
   environmentId String
-  environment   Environment  @relation(fields: [environmentId], references: [id])
+  environment   Environment @relation(fields: [environmentId], references: [id])
   method        String
   path          String
   status        Int          @default(200)
@@ -40,5 +40,28 @@ model MockRoute {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
+  rules         MockRule[]   @relation("RouteRules")
+
   @@index([environmentId, path, method])
+}
+
+model MockRule {
+  id           String     @id @default(cuid())
+  routeId      String
+  route        MockRoute  @relation("RouteRules", fields: [routeId], references: [id], onDelete: Cascade)
+
+  name         String     @default("")
+  order        Int        @default(0)
+  enabled      Boolean    @default(true)
+
+  whenJson     String     @default("{}")
+  status       Int        @default(200)
+  delayMs      Int        @default(0)
+  headersJson  String     @default("{}")
+  bodyTemplate String     @default("{}")
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([routeId, order])
 }
