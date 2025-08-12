@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { MockEditor } from "@/components/MockEditor";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -24,12 +24,18 @@ export default function CollectionPage() {
   const [list, setList] = useState<Mock[]>([]);
   const [sel, setSel] = useState<Mock | null>(null);
 
-  const load = async () => {
-    const res = await fetch(`/api/admin/mocks?env=${env}&collection=${slug}`, { cache: "no-store" });
-    const data = await res.json();
-    setList(data);
-    if (sel) setSel(data.find((m: Mock) => m.id === sel.id) || null);
-  };
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/admin/mocks?env=${env}&collection=${slug}`, { cache: "no-store" });
+      const data = await res.json();
+      setList(data);
+      setSel((currentSel) => (currentSel ? data.find((m: Mock) => m.id === currentSel.id) || null : null));
+    } catch (error) {
+      console.error("Failed to load mocks:", error);
+      setList([]);
+      setSel(null);
+    }
+  }, [env, slug]);
 
   useEffect(() => {
     load();
@@ -39,7 +45,7 @@ export default function CollectionPage() {
     const es = new EventSource("/api/rt/stream");
     es.onmessage = () => load();
     return () => es.close();
-  }, []);
+  }, [load]);
 
   return (
     <main className="p-6 max-w-6xl mx-auto">
