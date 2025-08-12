@@ -1,72 +1,72 @@
-# Mockoon-like em Next.js (MVP)
+# ABMock (MVP)
 
-Admin de mocks com tema dark, edição em tempo real (SSE), Monaco Editor, Prisma + SQLite, e engine de mock com templates Handlebars.
+Mock admin with dark theme, real-time editing (SSE), Monaco Editor, Prisma + SQLite, and a mock engine with Handlebars templates.
 
 ## Stack
 
 - Next.js 14 (App Router) + TypeScript
-- Prisma + SQLite (troque para Postgres quando quiser)
+- Prisma + SQLite (switch to Postgres whenever you want)
 - Tailwind (dark)
-- SSE para realtime (pronto para trocar por Redis Pub/Sub)
+- SSE for realtime (ready to swap for Redis Pub/Sub)
 
 ## Screenshots
 
-> Ajuste os nomes dos arquivos se diferirem. Todos os paths são relativos a este README.
+> Adjust file names if they differ. All paths are relative to this README.
 
-![Dashboard inicial](docs/images/dashboard.png)  
-Tela principal listando mocks e botão rápido para adicionar Novo mock.
+![Initial dashboard](docs/images/dashboard.png)  
+Main screen listing mocks and a quick button to add a New mock.
 
-![Criar novo mock](docs/images/many-rules.png)  
-Você pode criar várias regras para uma rota, incluindo cenários de lentidão e falha e habilitar/desabilitar facilmente.
+![Create new mock](docs/images/many-rules.png)  
+You can create multiple rules for a route, including slow and failure scenarios, and enable/disable them easily.
 
 ### Steps
 
-Você definirá regras específicas que sejam importantes, como autorização, identificadores e etc.
+You will define specific rules that matter, such as authorization, identifiers, etc.
 
-![Várias regras](docs/images/step-1-complex-rules.png)
+![Multiple rules](docs/images/step-1-complex-rules.png)
 
-Vai definir o que deve retornar caso aquela regra seja atendida.
+You will define what to return when that rule matches.
 
-![Retornos](docs/images/step-2-return.png)
+![Responses](docs/images/step-2-return.png)
 
-Com a regra definida será gerado um cURL para testar aquele cenário específico.
+With the rule defined, a cURL will be generated to test that specific scenario.
 
 ![cURL](docs/images/ste-2-tab-curl.png)
 
-- Monaco Editor com estado persistente (Zustand)
+- Monaco Editor with persistent state (Zustand)
 
-## Setup rápido
+## Quick setup
 
 ```bash
 pnpm i
 pnpm prisma:push
-pnpm seed           # cria Workspace Default e envs: dev/staging/prod
+pnpm seed           # creates Default Workspace and envs: dev/staging/prod
 pnpm dev            # http://localhost:3000
 ```
 
-> Se usar npm/yarn, ajuste os comandos.
+> If you use npm/yarn, adjust the commands.
 
-## Como usar
+## How to use
 
-1. Abra o dashboard em `/`.
-2. Selecione o env (dev/staging/prod).
-3. Clique em **Novo mock** e edite método, path, status, headers (JSON) e body (Handlebars).
-4. Use **Ctrl/Cmd+S** dentro do editor para salvar.
-5. Teste chamando: `GET /mock/hello?env=dev` (ou o path criado).
+1. Open the dashboard at `/`.
+2. Select the env (dev/staging/prod).
+3. Click **New mock** and edit method, path, status, headers (JSON), and body (Handlebars).
+4. Use **Ctrl/Cmd+S** inside the editor to save.
+5. Test by calling: `GET /mock/hello?env=dev` (or the path you created).
 
-## Templates Handlebars
+## Handlebars templates
 
-- `{{params.id}}` — parâmetros de rota (ex.: `/users/:id`).
-- `{{now}}` — ISO datetime atual.
-- `{{json query}}` — serializa o objeto `query` (querystring).
-- Contexto disponível:
+- `{{params.id}}` — route parameters (e.g., `/users/:id`).
+- `{{now}}` — current ISO datetime.
+- `{{json query}}` — serializes the `query` object (query string).
+- Available context:
   ```json
   {
     "params": { "id": "42" },
     "query": { "foo": "bar" },
     "now": "2025-08-09T00:00:00.000Z",
     "request": { "headers": { ... }, "method": "GET" },
-    "body": { ... } // json, form-data parseado, ou texto
+    "body": { ... } // json, parsed form-data, or text
   }
   ```
   ```json
@@ -75,29 +75,35 @@ pnpm dev            # http://localhost:3000
     "query": { "foo": "bar" },
     "now": "2025-08-09T00:00:00.000Z",
     "request": { "headers": { ... }, "method": "GET" },
-    "body": { ... } // json, form-data parseado, ou texto
+    "body": { ... } // json, parsed form-data, or text
   }
   ```
 
-## Observações de concorrência
+## Concurrency notes
 
-- Updates usam ETag/If-Match com um campo `version` inteiro.
-- Em caso de 409 (conflito), o front recarrega os dados.
+- Updates use ETag/If-Match with an integer `version` field.
+- In case of 409 (conflict), the frontend reloads the data.
 
-## Escala horizontal
+## Horizontal scaling
 
-- Substitua o `lib/events.ts` por um adaptador Redis Pub/Sub.
-- SSE permanece igual para os clients.
+- Replace `lib/events.ts` with a Redis Pub/Sub adapter.
+- SSE remains the same for clients.
 
 ## Tailwind
 
-- Já configurado com dark mode por classe em `<html class="dark">`.
+- Already configured with class-based dark mode on `<html class="dark">`.
 
-## Mudar para Postgres
+## Switching to Postgres
 
-- Em `prisma/schema.prisma`, troque o datasource para `provider = "postgresql"` e ajuste `DATABASE_URL` no `.env`.
-- Rode `pnpm prisma:push`.
+- In `prisma/schema.prisma`, change the datasource to `provider = "postgresql"` and set `DATABASE_URL` in `.env`.
+- Run `pnpm prisma:push`.
 
-## Licença
+## How to test
 
-MIT (exemplo educacional/MVP).
+```
+pnpm test
+```
+
+## License
+
+MIT (educational example/MVP).
