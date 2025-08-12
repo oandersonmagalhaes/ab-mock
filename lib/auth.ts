@@ -1,7 +1,7 @@
-import NextAuth from "next-auth";
-import GitHub from "next-auth/providers/github";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { prisma } from "@/lib/db";
+import NextAuth from 'next-auth';
+import GitHub from 'next-auth/providers/github';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import { prisma } from '@/lib/db';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -18,7 +18,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return session;
     },
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account: _account, profile: _profile }) {
       if (!user.email) return false;
 
       const existingUser = await prisma.user.findUnique({
@@ -34,11 +34,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               data: {
                 userId: user.id,
                 workspaceId: defaultWorkspace.id,
-                role: existingUser ? "member" : "owner",
+                role: existingUser ? 'member' : 'owner',
               },
             })
-            .catch((err) => {
-              console.error("Failed to create workspace member:", err);
+            .catch(err => {
+              console.error('Failed to create workspace member:', err);
             });
         }
       }
@@ -47,10 +47,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
   pages: {
-    signIn: "/auth/signin",
-    error: "/auth/error",
+    signIn: '/auth/signin',
+    error: '/auth/error',
   },
   session: {
-    strategy: "jwt",
+    strategy: 'jwt',
   },
 });

@@ -6,9 +6,12 @@ export type RTEvent =
   | { type: 'mock.deleted'; id: string };
 
 class RTBus extends EventEmitter {
-  publish(e: RTEvent) { this.emit('evt', e); }
+  publish(e: RTEvent) {
+    this.emit('evt', e);
+  }
   subscribe(cb: (e: RTEvent) => void) {
-    this.on('evt', cb); return () => this.off('evt', cb);
+    this.on('evt', cb);
+    return () => this.off('evt', cb);
   }
 }
 

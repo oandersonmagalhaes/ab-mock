@@ -17,9 +17,9 @@ type CacheState = {
 
 const useEditorStore = create<CacheState>()(
   persist(
-    (set) => ({
+    set => ({
       cache: {},
-      setValue: (k, v) => set((s) => ({ cache: { ...s.cache, [k]: v } })),
+      setValue: (k, v) => set(s => ({ cache: { ...s.cache, [k]: v } })),
     }),
     { name: 'mock-admin-editor-cache' }
   )
@@ -38,11 +38,13 @@ export function CodeEditor({
   height?: number | string;
   onChange?: (v: string) => void;
 }) {
-  const cached = useEditorStore((s) => s.cache[storageKey]);
-  const setCached = useEditorStore((s) => s.setValue);
+  const cached = useEditorStore(s => s.cache[storageKey]);
+  const setCached = useEditorStore(s => s.setValue);
   const [val, setVal] = useState(cached ?? value);
 
-  useEffect(() => { setVal(cached ?? value); }, [storageKey, value, cached]);
+  useEffect(() => {
+    setVal(cached ?? value);
+  }, [storageKey, value, cached]);
 
   const handleChange = (v?: string) => {
     const nv = v ?? '';
@@ -78,7 +80,14 @@ export function CodeEditor({
       });
     }
 
-    setTimeout(() => editor.getAction('editor.action.formatDocument')?.run().catch(() => {}), 0);
+    setTimeout(
+      () =>
+        editor
+          .getAction('editor.action.formatDocument')
+          ?.run()
+          .catch(() => {}),
+      0
+    );
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
       window.dispatchEvent(new CustomEvent('mock-save'));

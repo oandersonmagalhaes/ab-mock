@@ -1,20 +1,22 @@
-"use client";
+'use client';
 
-import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { signIn } from 'next-auth/react';
+import { useSearchParams } from 'next/navigation';
 
 export default function SignIn() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
 
   return (
     <main className="min-h-screen flex items-center justify-center">
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 max-w-md w-full">
-        <h1 className="text-2xl font-bold mb-6 text-center text-emerald-300">ABMock</h1>
+        <h1 className="text-2xl font-bold mb-6 text-center text-emerald-300">
+          ABMock
+        </h1>
         <p className="text-zinc-400 text-center mb-8">Login to access mock</p>
 
         <button
-          onClick={() => signIn("github", { callbackUrl })}
+          onClick={() => signIn('github', { callbackUrl })}
           className="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 
                      rounded-lg px-4 py-3 flex items-center justify-center gap-3 
                      transition-colors"

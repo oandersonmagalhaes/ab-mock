@@ -1,15 +1,29 @@
-import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import CollectionPage from "./page";
+import React from 'react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import CollectionPage from './page';
 
 // Mock Next.js hooks
-jest.mock("next/navigation", () => ({
+jest.mock('next/navigation', () => ({
   useParams: jest.fn(),
 }));
 
-jest.mock("next/link", () => {
-  return ({ children, href, className }: { children: React.ReactNode; href: string; className?: string }) => (
+jest.mock('next/link', () => {
+  return ({
+    children,
+    href,
+    className,
+  }: {
+    children: React.ReactNode;
+    href: string;
+    className?: string;
+  }) => (
     <a href={href} className={className}>
       {children}
     </a>
@@ -17,8 +31,16 @@ jest.mock("next/link", () => {
 });
 
 // Mock MockEditor component
-jest.mock("@/components/MockEditor", () => ({
-  MockEditor: ({ mock, onSaved, onDeleted }: { mock: any; onSaved: () => void; onDeleted: () => void }) => {
+jest.mock('@/components/MockEditor', () => ({
+  MockEditor: ({
+    mock,
+    onSaved,
+    onDeleted,
+  }: {
+    mock: any;
+    onSaved: () => void;
+    onDeleted: () => void;
+  }) => {
     // If mock is null or undefined, don't render anything
     if (!mock) return null;
 
@@ -42,7 +64,7 @@ const mockEventSource = {
   close: jest.fn(),
 };
 
-Object.defineProperty(global, "EventSource", {
+Object.defineProperty(global, 'EventSource', {
   writable: true,
   value: jest.fn().mockImplementation(() => mockEventSource),
 });
@@ -50,7 +72,7 @@ Object.defineProperty(global, "EventSource", {
 // Helper to create mock Response
 const createMockResponse = (data: any, ok = true, status = 200) => {
   const mockHeaders = new Map();
-  mockHeaders.set("content-type", "application/json");
+  mockHeaders.set('content-type', 'application/json');
 
   return Promise.resolve({
     ok,
@@ -66,14 +88,15 @@ const createMockResponse = (data: any, ok = true, status = 200) => {
 const mockFetch = jest.fn() as jest.MockedFunction<typeof fetch>;
 global.fetch = mockFetch;
 
-describe("CollectionPage", () => {
-  const mockUseParams = require("next/navigation").useParams as jest.MockedFunction<any>;
+describe('CollectionPage', () => {
+  const mockUseParams = require('next/navigation')
+    .useParams as jest.MockedFunction<any>;
 
   const mockMocks = [
     {
-      id: "1",
-      method: "GET",
-      path: "/api/users",
+      id: '1',
+      method: 'GET',
+      path: '/api/users',
       status: 200,
       delayMs: 0,
       headersJson: '{"content-type":"application/json"}',
@@ -82,9 +105,9 @@ describe("CollectionPage", () => {
       version: 1,
     },
     {
-      id: "2",
-      method: "POST",
-      path: "/api/products",
+      id: '2',
+      method: 'POST',
+      path: '/api/products',
       status: 201,
       delayMs: 100,
       headersJson: '{"content-type":"application/json"}',
@@ -96,7 +119,7 @@ describe("CollectionPage", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUseParams.mockReturnValue({ slug: "test-collection" });
+    mockUseParams.mockReturnValue({ slug: 'test-collection' });
     mockFetch.mockImplementation(() => createMockResponse(mockMocks));
   });
 
@@ -104,124 +127,136 @@ describe("CollectionPage", () => {
     jest.restoreAllMocks();
   });
 
-  it("renders the collection page with correct title", async () => {
+  it('renders the collection page with correct title', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
-    expect(screen.getByText("test-collection")).toBeInTheDocument();
-    expect(screen.getByText("← Collections")).toBeInTheDocument();
-    expect(screen.getByText("New Mock")).toBeInTheDocument();
+    expect(screen.getByText('test-collection')).toBeInTheDocument();
+    expect(screen.getByText('← Collections')).toBeInTheDocument();
+    expect(screen.getByText('New Mock')).toBeInTheDocument();
   });
 
-  it("loads mocks from API on mount", async () => {
-    await act(async () => {
-      render(<CollectionPage />);
-    });
-
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith("/api/admin/mocks?env=dev&collection=test-collection", { cache: "no-store" });
-    });
-  });
-
-  it("displays mock list correctly", async () => {
+  it('loads mocks from API on mount', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("GET")).toBeInTheDocument();
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
-      expect(screen.getByText("POST")).toBeInTheDocument();
-      expect(screen.getByText("/api/products")).toBeInTheDocument();
+      expect(mockFetch).toHaveBeenCalledWith(
+        '/api/admin/mocks?env=dev&collection=test-collection',
+        { cache: 'no-store' }
+      );
     });
   });
 
-  it("shows placeholder when no mock is selected", async () => {
+  it('displays mock list correctly', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Selecione um mock para editar")).toBeInTheDocument();
+      expect(screen.getByText('GET')).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
+      expect(screen.getByText('POST')).toBeInTheDocument();
+      expect(screen.getByText('/api/products')).toBeInTheDocument();
     });
   });
 
-  it("selects a mock when clicked", async () => {
+  it('shows placeholder when no mock is selected', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
-    });
-
-    await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
-    });
-
-    await waitFor(() => {
-      expect(screen.getByTestId("mock-editor")).toBeInTheDocument();
-      expect(screen.getByText("Mock Editor for: /api/users")).toBeInTheDocument();
+      expect(
+        screen.getByText('Selecione um mock para editar')
+      ).toBeInTheDocument();
     });
   });
 
-  it("highlights selected mock", async () => {
+  it('selects a mock when clicked', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
+      fireEvent.click(screen.getByText('/api/users'));
     });
 
     await waitFor(() => {
-      const mockButton = screen.getByText("/api/users").closest("button");
-      expect(mockButton).toHaveClass("border-emerald-500");
+      expect(screen.getByTestId('mock-editor')).toBeInTheDocument();
+      expect(
+        screen.getByText('Mock Editor for: /api/users')
+      ).toBeInTheDocument();
     });
   });
 
-  it("creates new mock when button is clicked", async () => {
+  it('highlights selected mock', async () => {
+    await act(async () => {
+      render(<CollectionPage />);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('/api/users'));
+    });
+
+    await waitFor(() => {
+      const mockButton = screen.getByText('/api/users').closest('button');
+      expect(mockButton).toHaveClass('border-emerald-500');
+    });
+  });
+
+  it('creates new mock when button is clicked', async () => {
     mockFetch
       .mockImplementationOnce(() => createMockResponse(mockMocks))
       .mockImplementationOnce(() => createMockResponse({}))
-      .mockImplementationOnce(() => createMockResponse([...mockMocks, { id: "3", method: "GET", path: "/hello" }]));
+      .mockImplementationOnce(() =>
+        createMockResponse([
+          ...mockMocks,
+          { id: '3', method: 'GET', path: '/hello' },
+        ])
+      );
 
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("New Mock")).toBeInTheDocument();
+      expect(screen.getByText('New Mock')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("New Mock"));
+      fireEvent.click(screen.getByText('New Mock'));
     });
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith("/api/admin/mocks", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
+      expect(mockFetch).toHaveBeenCalledWith('/api/admin/mocks', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          envName: "dev",
-          collectionSlug: "test-collection",
-          method: "GET",
-          path: "/hello",
+          envName: 'dev',
+          collectionSlug: 'test-collection',
+          method: 'GET',
+          path: '/hello',
           status: 200,
           delayMs: 0,
           headersJson: '{"content-type":"application/json"}',
-          bodyTemplate: "",
+          bodyTemplate: '',
         }),
       });
     });
   });
 
-  it("reloads data after creating new mock", async () => {
+  it('reloads data after creating new mock', async () => {
     mockFetch
       .mockImplementationOnce(() => createMockResponse(mockMocks))
       .mockImplementationOnce(() => createMockResponse({}))
@@ -232,11 +267,11 @@ describe("CollectionPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("New Mock")).toBeInTheDocument();
+      expect(screen.getByText('New Mock')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("New Mock"));
+      fireEvent.click(screen.getByText('New Mock'));
     });
 
     await waitFor(() => {
@@ -244,15 +279,15 @@ describe("CollectionPage", () => {
     });
   });
 
-  it("sets up EventSource for real-time updates", async () => {
+  it('sets up EventSource for real-time updates', async () => {
     await act(async () => {
       render(<CollectionPage />);
     });
 
-    expect(global.EventSource).toHaveBeenCalledWith("/api/rt/stream");
+    expect(global.EventSource).toHaveBeenCalledWith('/api/rt/stream');
   });
 
-  it("closes EventSource on unmount", async () => {
+  it('closes EventSource on unmount', async () => {
     let component: any;
     await act(async () => {
       component = render(<CollectionPage />);
@@ -265,8 +300,10 @@ describe("CollectionPage", () => {
     expect(mockEventSource.close).toHaveBeenCalled();
   });
 
-  it("reloads data when EventSource receives message", async () => {
-    mockFetch.mockImplementationOnce(() => createMockResponse(mockMocks)).mockImplementationOnce(() => createMockResponse(mockMocks));
+  it('reloads data when EventSource receives message', async () => {
+    mockFetch
+      .mockImplementationOnce(() => createMockResponse(mockMocks))
+      .mockImplementationOnce(() => createMockResponse(mockMocks));
 
     await act(async () => {
       render(<CollectionPage />);
@@ -279,7 +316,9 @@ describe("CollectionPage", () => {
     // Simulate EventSource message
     await act(async () => {
       if (mockEventSource.onmessage) {
-        mockEventSource.onmessage(new MessageEvent("message", { data: "update" }));
+        mockEventSource.onmessage(
+          new MessageEvent('message', { data: 'update' })
+        );
       }
     });
 
@@ -288,27 +327,29 @@ describe("CollectionPage", () => {
     });
   });
 
-  it("handles save callback from MockEditor", async () => {
-    mockFetch.mockImplementationOnce(() => createMockResponse(mockMocks)).mockImplementationOnce(() => createMockResponse(mockMocks));
+  it('handles save callback from MockEditor', async () => {
+    mockFetch
+      .mockImplementationOnce(() => createMockResponse(mockMocks))
+      .mockImplementationOnce(() => createMockResponse(mockMocks));
 
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
+      fireEvent.click(screen.getByText('/api/users'));
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("save-button")).toBeInTheDocument();
+      expect(screen.getByTestId('save-button')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByTestId("save-button"));
+      fireEvent.click(screen.getByTestId('save-button'));
     });
 
     await waitFor(() => {
@@ -316,70 +357,80 @@ describe("CollectionPage", () => {
     });
   });
 
-  it("handles delete callback from MockEditor", async () => {
-    mockFetch.mockImplementationOnce(() => createMockResponse(mockMocks)).mockImplementationOnce(() => createMockResponse([mockMocks[1]])); // One mock deleted
+  it('handles delete callback from MockEditor', async () => {
+    mockFetch
+      .mockImplementationOnce(() => createMockResponse(mockMocks))
+      .mockImplementationOnce(() => createMockResponse([mockMocks[1]])); // One mock deleted
 
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
+      fireEvent.click(screen.getByText('/api/users'));
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("delete-button")).toBeInTheDocument();
+      expect(screen.getByTestId('delete-button')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByTestId("delete-button"));
+      fireEvent.click(screen.getByTestId('delete-button'));
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Selecione um mock para editar")).toBeInTheDocument();
+      expect(
+        screen.getByText('Selecione um mock para editar')
+      ).toBeInTheDocument();
       expect(mockFetch).toHaveBeenCalledTimes(2); // Initial load + delete callback reload
     });
   });
 
-  it("maintains selected mock state after reload if mock still exists", async () => {
+  it('maintains selected mock state after reload if mock still exists', async () => {
     const updatedMock = { ...mockMocks[0], status: 404 };
 
-    mockFetch.mockImplementationOnce(() => createMockResponse(mockMocks)).mockImplementationOnce(() => createMockResponse([updatedMock, mockMocks[1]]));
+    mockFetch
+      .mockImplementationOnce(() => createMockResponse(mockMocks))
+      .mockImplementationOnce(() =>
+        createMockResponse([updatedMock, mockMocks[1]])
+      );
 
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
+      fireEvent.click(screen.getByText('/api/users'));
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("mock-editor")).toBeInTheDocument();
+      expect(screen.getByTestId('mock-editor')).toBeInTheDocument();
     });
 
     // Trigger reload through EventSource
     await act(async () => {
       if (mockEventSource.onmessage) {
-        mockEventSource.onmessage(new MessageEvent("message", { data: "update" }));
+        mockEventSource.onmessage(
+          new MessageEvent('message', { data: 'update' })
+        );
       }
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("mock-editor")).toBeInTheDocument();
+      expect(screen.getByTestId('mock-editor')).toBeInTheDocument();
       expect(mockFetch).toHaveBeenCalledTimes(2);
     });
   });
 
-  it("clears selected mock if it no longer exists after reload", async () => {
+  it('clears selected mock if it no longer exists after reload', async () => {
     // Setup the fetch mock to return all mocks first, then only the second mock
     mockFetch
       .mockImplementationOnce(() => createMockResponse(mockMocks)) // Initial load
@@ -392,24 +443,28 @@ describe("CollectionPage", () => {
     // Wait for initial load
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
-      expect(screen.getByText("/api/users")).toBeInTheDocument();
+      expect(screen.getByText('/api/users')).toBeInTheDocument();
     });
 
     // Select the first mock (/api/users)
     await act(async () => {
-      fireEvent.click(screen.getByText("/api/users"));
+      fireEvent.click(screen.getByText('/api/users'));
     });
 
     // Verify mock is selected and editor is shown
     await waitFor(() => {
-      expect(screen.getByTestId("mock-editor")).toBeInTheDocument();
-      expect(screen.getByText("Mock Editor for: /api/users")).toBeInTheDocument();
+      expect(screen.getByTestId('mock-editor')).toBeInTheDocument();
+      expect(
+        screen.getByText('Mock Editor for: /api/users')
+      ).toBeInTheDocument();
     });
 
     // Trigger reload through EventSource - this should cause the second fetch call
     await act(async () => {
       if (mockEventSource.onmessage) {
-        mockEventSource.onmessage(new MessageEvent("message", { data: "update" }));
+        mockEventSource.onmessage(
+          new MessageEvent('message', { data: 'update' })
+        );
       }
     });
 
@@ -420,41 +475,45 @@ describe("CollectionPage", () => {
 
     // Give React some time to update the state
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise(resolve => setTimeout(resolve, 50));
     });
 
     // Verify the mock was removed from the list
     await waitFor(() => {
-      expect(screen.queryByText("/api/users")).not.toBeInTheDocument();
+      expect(screen.queryByText('/api/users')).not.toBeInTheDocument();
     });
 
     // Verify only the second mock remains
     await waitFor(() => {
-      expect(screen.getByText("/api/products")).toBeInTheDocument();
+      expect(screen.getByText('/api/products')).toBeInTheDocument();
     });
 
     // Now verify that the selected mock is cleared since it no longer exists
     // Split this into separate assertions to make debugging easier
     await waitFor(
       () => {
-        expect(screen.queryByTestId("mock-editor")).not.toBeInTheDocument();
+        expect(screen.queryByTestId('mock-editor')).not.toBeInTheDocument();
       },
       { timeout: 1000 }
     );
 
     await waitFor(
       () => {
-        expect(screen.getByText("Selecione um mock para editar")).toBeInTheDocument();
+        expect(
+          screen.getByText('Selecione um mock para editar')
+        ).toBeInTheDocument();
       },
       { timeout: 1000 }
     );
   });
 
-  it("handles API error gracefully", async () => {
+  it('handles API error gracefully', async () => {
     // Suppress console errors for this test
-    const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
-    mockFetch.mockRejectedValueOnce(new Error("API Error"));
+    mockFetch.mockRejectedValueOnce(new Error('API Error'));
 
     await act(async () => {
       render(<CollectionPage />);
@@ -465,24 +524,28 @@ describe("CollectionPage", () => {
     });
 
     // Should not crash and show empty state
-    expect(screen.getByText("Selecione um mock para editar")).toBeInTheDocument();
+    expect(
+      screen.getByText('Selecione um mock para editar')
+    ).toBeInTheDocument();
 
     consoleSpy.mockRestore();
   });
 
-  it("handles failed mock creation", async () => {
-    mockFetch.mockImplementationOnce(() => createMockResponse(mockMocks)).mockImplementationOnce(() => createMockResponse({}, false, 500));
+  it('handles failed mock creation', async () => {
+    mockFetch
+      .mockImplementationOnce(() => createMockResponse(mockMocks))
+      .mockImplementationOnce(() => createMockResponse({}, false, 500));
 
     await act(async () => {
       render(<CollectionPage />);
     });
 
     await waitFor(() => {
-      expect(screen.getByText("New Mock")).toBeInTheDocument();
+      expect(screen.getByText('New Mock')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("New Mock"));
+      fireEvent.click(screen.getByText('New Mock'));
     });
 
     await waitFor(() => {

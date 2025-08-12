@@ -1,4 +1,4 @@
-require("@testing-library/jest-dom");
+require('@testing-library/jest-dom');
 
 // Mock IntersectionObserver
 global.IntersectionObserver = class IntersectionObserver {
@@ -29,9 +29,9 @@ global.ResizeObserver = class ResizeObserver {
 };
 
 // Mock window.matchMedia
-Object.defineProperty(window, "matchMedia", {
+Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: jest.fn().mockImplementation((query) => ({
+  value: jest.fn().mockImplementation(query => ({
     matches: false,
     media: query,
     onchange: null,
@@ -46,18 +46,18 @@ Object.defineProperty(window, "matchMedia", {
 // Mock Web APIs for Next.js
 global.Request = class Request {
   constructor(input, init) {
-    this.url = typeof input === "string" ? input : input.url;
-    this.method = init?.method || "GET";
+    this.url = typeof input === 'string' ? input : input.url;
+    this.method = init?.method || 'GET';
     this.headers = new Headers(init?.headers);
     this.body = init?.body;
   }
 
   async json() {
-    return JSON.parse(this.body || "{}");
+    return JSON.parse(this.body || '{}');
   }
 
   async text() {
-    return this.body || "";
+    return this.body || '';
   }
 };
 
@@ -65,24 +65,24 @@ global.Response = class Response {
   constructor(body, init) {
     this.body = body;
     this.status = init?.status || 200;
-    this.statusText = init?.statusText || "OK";
+    this.statusText = init?.statusText || 'OK';
     this.headers = new Headers(init?.headers);
     this.ok = this.status >= 200 && this.status < 300;
   }
 
   async json() {
-    return JSON.parse(this.body || "{}");
+    return JSON.parse(this.body || '{}');
   }
 
   async text() {
-    return this.body || "";
+    return this.body || '';
   }
 
   static json(data, init) {
     return new Response(JSON.stringify(data), {
       ...init,
       headers: {
-        "content-type": "application/json",
+        'content-type': 'application/json',
         ...init?.headers,
       },
     });
@@ -93,12 +93,12 @@ global.Headers = class Headers {
   constructor(init) {
     this._headers = new Map();
     if (init) {
-      if (typeof init === "object" && init[Symbol.iterator]) {
+      if (typeof init === 'object' && init[Symbol.iterator]) {
         // Array of arrays
         for (const [key, value] of init) {
           this._headers.set(key.toLowerCase(), value);
         }
-      } else if (typeof init === "object") {
+      } else if (typeof init === 'object') {
         // Object
         for (const [key, value] of Object.entries(init)) {
           this._headers.set(key.toLowerCase(), value);

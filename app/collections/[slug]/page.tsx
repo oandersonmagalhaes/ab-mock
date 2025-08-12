@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useState, useCallback } from "react";
-import { MockEditor } from "@/components/MockEditor";
-import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useEffect, useState, useCallback } from 'react';
+import { MockEditor } from '@/components/MockEditor';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 type Mock = {
   id: string;
@@ -20,18 +20,25 @@ type Mock = {
 export default function CollectionPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const [env] = useState("dev");
+  const [env] = useState('dev');
   const [list, setList] = useState<Mock[]>([]);
   const [sel, setSel] = useState<Mock | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/mocks?env=${env}&collection=${slug}`, { cache: "no-store" });
+      const res = await fetch(
+        `/api/admin/mocks?env=${env}&collection=${slug}`,
+        { cache: 'no-store' }
+      );
       const data = await res.json();
       setList(data);
-      setSel((currentSel) => (currentSel ? data.find((m: Mock) => m.id === currentSel.id) || null : null));
+      setSel(currentSel =>
+        currentSel
+          ? data.find((m: Mock) => m.id === currentSel.id) || null
+          : null
+      );
     } catch (error) {
-      console.error("Failed to load mocks:", error);
+      console.error('Failed to load mocks:', error);
       setList([]);
       setSel(null);
     }
@@ -42,7 +49,7 @@ export default function CollectionPage() {
   }, [env, slug]);
 
   useEffect(() => {
-    const es = new EventSource("/api/rt/stream");
+    const es = new EventSource('/api/rt/stream');
     es.onmessage = () => load();
     return () => es.close();
   }, [load]);
@@ -59,18 +66,18 @@ export default function CollectionPage() {
         <button
           className="ml-auto bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2"
           onClick={async () => {
-            const res = await fetch("/api/admin/mocks", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
+            const res = await fetch('/api/admin/mocks', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
               body: JSON.stringify({
                 envName: env,
                 collectionSlug: slug,
-                method: "GET",
-                path: "/hello",
+                method: 'GET',
+                path: '/hello',
                 status: 200,
                 delayMs: 0,
                 headersJson: '{"content-type":"application/json"}',
-                bodyTemplate: "",
+                bodyTemplate: '',
               }),
             });
             if (res.ok) load();
@@ -82,8 +89,12 @@ export default function CollectionPage() {
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <aside className="md:col-span-1 space-y-2">
-          {list.map((m) => (
-            <button key={m.id} onClick={() => setSel(m)} className={`w-full text-left border rounded px-3 py-2 ${sel?.id === m.id ? "border-emerald-500" : "border-zinc-700"} hover:border-zinc-500`}>
+          {list.map(m => (
+            <button
+              key={m.id}
+              onClick={() => setSel(m)}
+              className={`w-full text-left border rounded px-3 py-2 ${sel?.id === m.id ? 'border-emerald-500' : 'border-zinc-700'} hover:border-zinc-500`}
+            >
               <div className="text-sm opacity-75">{m.method}</div>
               <div className="font-mono truncate">{m.path}</div>
             </button>

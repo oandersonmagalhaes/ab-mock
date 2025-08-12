@@ -1,15 +1,20 @@
-"use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
-type Collection = { id: string; name: string; slug: string; imageUrl?: string | null };
+type Collection = {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string | null;
+};
 
 export default function Home() {
   const [list, setList] = useState<Collection[]>([]);
-  const [form, setForm] = useState({ name: "", slug: "", imageUrl: "" });
+  const [form, setForm] = useState({ name: '', slug: '', imageUrl: '' });
 
   const load = async () => {
-    const res = await fetch("/api/admin/collections", { cache: "no-store" });
+    const res = await fetch('/api/admin/collections', { cache: 'no-store' });
     setList(await res.json());
   };
   useEffect(() => {
@@ -17,14 +22,14 @@ export default function Home() {
   }, []);
 
   const create = async () => {
-    if (!form.name || !form.slug) return alert("Nome e slug são obrigatórios");
-    const res = await fetch("/api/admin/collections", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
+    if (!form.name || !form.slug) return alert('Nome e slug são obrigatórios');
+    const res = await fetch('/api/admin/collections', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify(form),
     });
     if (res.ok) {
-      setForm({ name: "", slug: "", imageUrl: "" });
+      setForm({ name: '', slug: '', imageUrl: '' });
       load();
     }
   };
@@ -34,22 +39,40 @@ export default function Home() {
       <header className="flex items-center gap-4 mb-8">
         <h1 className="text-2xl font-semibold">Collections</h1>
         <div className="ml-auto flex gap-2">
-          <input placeholder="Nome" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input
+            placeholder="Nome"
+            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
+            value={form.name}
+            onChange={e => setForm({ ...form, name: e.target.value })}
+          />
           <input
             placeholder="slug"
             className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2"
             value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, "") })}
+            onChange={e =>
+              setForm({
+                ...form,
+                slug: e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''),
+              })
+            }
           />
-          <input placeholder="image url (opcional)" className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 w-[280px]" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
-          <button onClick={create} className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2">
+          <input
+            placeholder="image url (opcional)"
+            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 w-[280px]"
+            value={form.imageUrl}
+            onChange={e => setForm({ ...form, imageUrl: e.target.value })}
+          />
+          <button
+            onClick={create}
+            className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2"
+          >
             Nova collection
           </button>
         </div>
       </header>
 
       <section className="honeycomb-grid">
-        {list.map((c) => (
+        {list.map(c => (
           <CollectionCard key={c.id} c={c} />
         ))}
       </section>
@@ -57,7 +80,11 @@ export default function Home() {
   );
 }
 
-function CollectionCard({ c }: { c: { name: string; slug: string; imageUrl?: string | null } }) {
+function CollectionCard({
+  c,
+}: {
+  c: { name: string; slug: string; imageUrl?: string | null };
+}) {
   return (
     <Link href={`/collections/${c.slug}`} className="honeycomb-item">
       <div className="honeycomb-hexagon group cursor-pointer">
@@ -79,7 +106,9 @@ function CollectionCard({ c }: { c: { name: string; slug: string; imageUrl?: str
                 />
               </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-4xl">📦</div>
+              <div className="w-full h-full flex items-center justify-center text-4xl">
+                📦
+              </div>
             )}
 
             <div className="text-center">

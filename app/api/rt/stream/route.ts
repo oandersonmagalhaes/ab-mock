@@ -19,7 +19,9 @@ export const GET = async (req: Request) => {
       const push = (data: any) => {
         if (closed) return;
         try {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
+          );
         } catch {
           cleanup();
         }
@@ -28,18 +30,24 @@ export const GET = async (req: Request) => {
       unsub = bus.subscribe(push);
       ping = setInterval(() => {
         if (closed) return;
-        try { controller.enqueue(encoder.encode(':keepalive\n\n')); } catch { cleanup(); }
+        try {
+          controller.enqueue(encoder.encode(':keepalive\n\n'));
+        } catch {
+          cleanup();
+        }
       }, 25_000);
 
       push({ type: 'hello' });
       try {
         controller.enqueue(encoder.encode('retry: 3000\n\n'));
         controller.enqueue(encoder.encode(':connected\n\n'));
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     },
     cancel() {
       cleanup();
-    }
+    },
   });
 
   req.signal.addEventListener('abort', cleanup);

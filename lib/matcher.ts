@@ -8,7 +8,7 @@ export function matchPath(pattern: string, pathname: string): Match {
   const re = new RegExp(`^${pat}$`);
   const m = pathname.match(re);
   if (!m) return { ok: false, params: {} };
-  const params: Record<string,string> = {};
+  const params: Record<string, string> = {};
   // @ts-ignore
   if (m.groups) Object.assign(params, m.groups);
   return { ok: true, params };
