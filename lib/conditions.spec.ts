@@ -65,7 +65,7 @@ describe("conditions.ts", () => {
         const ctx = {
           params: {},
           query: {},
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer token" },
+          headers: { "Content-Type": "application/json", "authorization": "Bearer token" },
           body: {},
         };
 
@@ -305,6 +305,30 @@ describe("conditions.ts", () => {
         expect(matchWhen('{"query": {"active": true}}', ctx)).toBe(false); // 'true' != true
         expect(matchWhen('{"body": {"zero": false}}', ctx)).toBe(true); // 0 == false
         expect(matchWhen('{"body": {"empty": false}}', ctx)).toBe(true); // '' == false
+      });
+    });
+
+    describe("When headers is undefined or null", () => {
+      it("Then should handle undefined headers gracefully", () => {
+        const ctx = {
+          params: {},
+          query: {},
+          headers: undefined as any,
+          body: {},
+        };
+
+        expect(matchWhen('{"headers": {"content-type": "application/json"}}', ctx)).toBe(false);
+      });
+
+      it("Then should handle null headers gracefully", () => {
+        const ctx = {
+          params: {},
+          query: {},
+          headers: null as any,
+          body: {},
+        };
+
+        expect(matchWhen('{"headers": {"authorization": "Bearer token"}}', ctx)).toBe(false);
       });
     });
   });
