@@ -65,17 +65,17 @@ export function RuleEditor({
           <Tabs
             tabs={[
               {
-                label: "Condição",
+                label: "Rules",
                 content: (
                   <div>
-                    <div className="text-xs opacity-70 mb-1">Condição (JSON)</div>
+                    <div className="text-xs opacity-70 mb-1">Rules (JSON)</div>
                     <CodeEditor storageKey={`rule:when:${r.id}`} language="json" height={160} value={r.whenJson || "{}"} onChange={(v) => patch({ whenJson: v })} />
                     <div className="text-[11px] opacity-60 mt-1">Ex.: {'{ "params": {"id":"123"}, "headers":{"authorization":{"$ne":"Bearer 123"}} }'}</div>
                   </div>
                 ),
               },
               {
-                label: "Resposta",
+                label: "Response",
                 content: (
                   <div className="grid grid-cols-2 gap-3">
                     <label className="text-xs opacity-70">

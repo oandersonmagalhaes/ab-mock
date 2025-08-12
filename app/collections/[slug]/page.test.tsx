@@ -111,7 +111,7 @@ describe("CollectionPage", () => {
 
     expect(screen.getByText("test-collection")).toBeInTheDocument();
     expect(screen.getByText("← Collections")).toBeInTheDocument();
-    expect(screen.getByText("Novo mock")).toBeInTheDocument();
+    expect(screen.getByText("New Mock")).toBeInTheDocument();
   });
 
   it("loads mocks from API on mount", async () => {
@@ -196,11 +196,11 @@ describe("CollectionPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Novo mock")).toBeInTheDocument();
+      expect(screen.getByText("New Mock")).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("Novo mock"));
+      fireEvent.click(screen.getByText("New Mock"));
     });
 
     await waitFor(() => {
@@ -232,11 +232,11 @@ describe("CollectionPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Novo mock")).toBeInTheDocument();
+      expect(screen.getByText("New Mock")).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("Novo mock"));
+      fireEvent.click(screen.getByText("New Mock"));
     });
 
     await waitFor(() => {
@@ -478,11 +478,11 @@ describe("CollectionPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Novo mock")).toBeInTheDocument();
+      expect(screen.getByText("New Mock")).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText("Novo mock"));
+      fireEvent.click(screen.getByText("New Mock"));
     });
 
     await waitFor(() => {
