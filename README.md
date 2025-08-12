@@ -43,8 +43,8 @@ With the rule defined, a cURL will be generated to test that specific scenario.
 Environment variables:
 
 ```
-GITHUB_ID=seu_github_client_id
-GITHUB_SECRET=seu_github_client_secret
+GITHUB_ID=your_github_client_id
+GITHUB_SECRET=your_github_client_secret
 ```
 
 ## Quick setup
