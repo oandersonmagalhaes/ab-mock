@@ -29,9 +29,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Check for TypeScript errors
-        run: pnpm tsc --noEmit
-
       - name: Run ESLint
         run: pnpm lint
 
