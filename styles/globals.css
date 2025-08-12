@@ -24,7 +24,11 @@ body {
   width: 140px;
   height: 160px;
   padding: 8px;
-  background: radial-gradient(120px 120px at 50% 30%, rgba(236, 72, 153, 0.6), rgba(16, 185, 129, 0.35));
+  background: radial-gradient(
+    120px 120px at 50% 30%,
+    rgba(236, 72, 153, 0.6),
+    rgba(16, 185, 129, 0.35)
+  );
   clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0% 50%);
 }
 .hex-inner {
