@@ -95,7 +95,7 @@ model User {
   accounts Account[]
   sessions Session[]
 
-  // Relacionamento com workspace
+  // Relationship with workspace
   workspaces WorkspaceMember[]
 }
 
