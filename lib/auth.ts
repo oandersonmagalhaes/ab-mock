@@ -37,7 +37,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 role: existingUser ? "member" : "owner",
               },
             })
-            .catch(() => {});
+            .catch((err) => {
+              console.error("Failed to create workspace member:", err);
+            });
         }
       }
 
