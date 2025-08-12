@@ -23,7 +23,7 @@ export function UserMenu({ session }: { session: Session | null }) {
               <p className="text-sm font-medium">{session.user.name}</p>
               <p className="text-xs text-zinc-400">{session.user.email}</p>
             </div>
-            <button onClick={() => signOut()} className="w-full text-left px-3 py-2 text-sm hover:bg-zinc-800 text-red-400 text-right">
+            <button onClick={() => signOut()} className="w-full text-left px-3 py-2 text-sm hover:bg-zinc-800 text-red-400">
               Sign out
             </button>
           </div>
