@@ -22,7 +22,7 @@ async function ALL(req: NextRequest, { params }: { params: { slug: string[] } })
     return NextResponse.json({ error: "collection_required" }, { status: 400 });
   }
   const collectionSlug = parts[0];
-  const pathname = "/" + parts.slice(1).join("/"); // path relativo da rota (ex.: /hello)
+  const pathname = "/" + parts.slice(1).join("/");
 
   const col = await prisma.collection.findUnique({ where: { slug: collectionSlug }, select: { id: true } });
   if (!env || !col) return NextResponse.json({ error: "env_or_collection_not_found" }, { status: 404 });
