@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Mock Admin',
-  description: 'Mockoon-like admin in Next.js',
+  title: "ABMock",
+  description: "A developer mock API management tool",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

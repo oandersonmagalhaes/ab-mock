@@ -76,7 +76,7 @@ export default function CollectionPage() {
             if (res.ok) load();
           }}
         >
-          Novo mock
+          New Mock
         </button>
       </header>
 

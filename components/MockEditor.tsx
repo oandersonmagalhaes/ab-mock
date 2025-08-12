@@ -38,7 +38,7 @@ export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { 
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ routeId: mock.id, order: newOrderIds }),
     });
-    if (!res.ok) alert("Falha ao reordenar regras");
+    if (!res.ok) alert("Failed to reorder rules");
   }
   // carrega detalhes (inclui rules) quando muda o mock.id
   const loadDetails = async () => {
@@ -72,7 +72,7 @@ export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { 
     try {
       JSON.parse(form.headersJson || "{}");
     } catch {
-      alert("Headers precisam ser JSON válido.");
+      alert("Headers must be valid JSON.");
       return;
     }
 
@@ -85,7 +85,7 @@ export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { 
       body: JSON.stringify(form),
     });
     if (res.status === 409) {
-      alert("Conflito de versão: recarregando...");
+      alert("Version conflict: reloading...");
       await loadDetails();
       return;
     }
@@ -116,7 +116,7 @@ export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { 
 
       <div className="mt-6 space-y-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-medium">Regras (ordem importa)</h3>
+          <h3 className="text-lg font-medium">Responses/Rules</h3>
           <button
             className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm"
             onClick={async () => {
@@ -267,10 +267,10 @@ export function MockEditor({ env, collectionSlug, mock, onSaved, onDeleted }: { 
 
       <div className="flex gap-2 justify-center">
         <button onClick={save} className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2">
-          Salvar
+          Save
         </button>
         <button onClick={del} className="bg-red-600 hover:bg-red-700 rounded px-4 py-2">
-          Excluir
+          Delete
         </button>
       </div>
     </div>
