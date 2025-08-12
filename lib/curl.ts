@@ -1,13 +1,12 @@
-// Gera um ou mais cURLs para "acionar" a regra selecionada
 type CondVal = string | number | boolean | { $eq?: any; $ne?: any; $in?: any[]; $regex?: string; $exists?: boolean };
 
 export function buildCurlExamples(opts: {
-  baseUrl?: string; // ex: http://localhost:3000
-  env?: string; // ex: dev
-  collectionSlug: string; // ex: sistemabm   ⬅️ NOVO
-  method: string; // ex: GET
-  path: string; // ex: /hello  (relativo dentro da collection)
-  whenJson: string; // JSON com condições
+  baseUrl?: string;
+  env?: "dev" | "hml" | "prd";
+  collectionSlug: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS" | "TRACE" | "CONNECT";
+  path: string;
+  whenJson: string;
 }): string[] {
   const { baseUrl = "http://localhost:3000", method, collectionSlug } = opts;
   const when = safeJson(opts.whenJson, {}) as any;
@@ -22,7 +21,7 @@ export function buildCurlExamples(opts: {
 
   const qs = new URLSearchParams({ ...Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)])) }).toString();
 
-  const url = `${baseUrl}/mock/${encodeURIComponent(collectionSlug)}${path}${qs ?? "" ? `?${qs}` : ""}`;
+  const url = `${baseUrl}/mock/${encodeURIComponent(collectionSlug)}${path}${qs ? `?${qs}` : ""}`;
 
   const lines = [`curl -i \\`, `  -X ${method.toUpperCase()} \\`];
 
@@ -58,7 +57,6 @@ function sampleDomain(d?: Record<string, CondVal>) {
 
 function sampleHeaders(d?: Record<string, CondVal>) {
   const raw = sampleDomain(d);
-  // Por padrão, não envia 'authorization' quando a condição é "$ne"
   if (d?.authorization && typeof d.authorization === "object" && "$ne" in d.authorization) {
     delete raw.authorization;
   }
@@ -71,7 +69,7 @@ function sampleValue(cond: CondVal) {
     if ("$eq" in c) return c.$eq;
     if ("$in" in c && Array.isArray(c.$in) && c.$in.length) return c.$in[0];
     if ("$regex" in c) return "regex-match";
-    if ("$ne" in c) return typeof c.$ne === "string" ? `${c.$ne}-other` : "other";
+    if ("$ne" in c) return `${c.$ne}123`;
     if ("$exists" in c) return c.$exists ? "exists" : undefined;
     return "value";
   }
