@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { auth } from "@/lib/auth";
 
 export async function GET() {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const list = await prisma.collection.findMany({ orderBy: { updatedAt: "desc" } });
   return NextResponse.json(list);
 }
 
 export async function POST(req: NextRequest) {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const { name, slug, imageUrl } = await req.json();
   if (!name || !slug) return NextResponse.json({ error: "name_and_slug_required" }, { status: 400 });
   const ws = await prisma.workspace.findFirst();

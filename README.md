@@ -13,6 +13,9 @@ Mock admin with dark theme, real-time editing (SSE), Monaco Editor, Prisma + SQL
 
 > Adjust file names if they differ. All paths are relative to this README.
 
+![Login](docs/images/login.png)  
+Login using Github.
+
 ![Initial dashboard](docs/images/dashboard.png)  
 Main screen listing mocks and a quick button to add a New mock.
 
@@ -34,6 +37,15 @@ With the rule defined, a cURL will be generated to test that specific scenario.
 ![cURL](docs/images/step-2-tab-curl.png)
 
 - Monaco Editor with persistent state (Zustand)
+
+## Github authentication
+
+Environment variables:
+
+```
+GITHUB_ID=seu_github_client_id
+GITHUB_SECRET=seu_github_client_secret
+```
 
 ## Quick setup
 
@@ -102,6 +114,13 @@ pnpm dev            # http://localhost:3000
 
 ```
 pnpm test
+```
+
+## Migrate
+
+```
+pnpm prisma:push
+pnpm seed
 ```
 
 ## License
