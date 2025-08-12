@@ -31,7 +31,7 @@ You will define what to return when that rule matches.
 
 With the rule defined, a cURL will be generated to test that specific scenario.
 
-![cURL](docs/images/ste-2-tab-curl.png)
+![cURL](docs/images/step-2-tab-curl.png)
 
 - Monaco Editor with persistent state (Zustand)
 
