@@ -1,6 +1,5 @@
 'use client';
 
-import { signOut } from 'next-auth/react';
 import { Session } from 'next-auth';
 import { useState } from 'react';
 
@@ -15,12 +14,16 @@ export function UserMenu({ session }: { session: Session | null }) {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-zinc-800 transition-colors"
       >
-        {session.user.image && (
+        {session.user.image ? (
           <img
             src={session.user.image}
             alt={session.user.name || ''}
             className="w-8 h-8 rounded-full"
           />
+        ) : (
+          <div className="w-8 h-8 rounded-full bg-emerald-800 flex items-center justify-center text-sm font-semibold uppercase">
+            {(session.user.name || session.user.email || '?').charAt(0)}
+          </div>
         )}
       </button>
 
@@ -32,12 +35,12 @@ export function UserMenu({ session }: { session: Session | null }) {
               <p className="text-sm font-medium">{session.user.name}</p>
               <p className="text-xs text-zinc-400">{session.user.email}</p>
             </div>
-            <button
-              onClick={() => signOut()}
-              className="w-full text-left px-3 py-2 text-sm hover:bg-zinc-800 text-red-400"
+            <a
+              href="/auth/signout"
+              className="block w-full text-left px-3 py-2 text-sm hover:bg-zinc-800 text-red-400"
             >
               Sign out
-            </button>
+            </a>
           </div>
         </>
       )}
