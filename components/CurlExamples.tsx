@@ -10,7 +10,7 @@ export function CurlExamples({
   whenJson,
 }: {
   env: string;
-  collectionSlug: string; // ⬅️ NOVO
+  collectionSlug: string;
   method: string;
   path: string;
   whenJson: string;

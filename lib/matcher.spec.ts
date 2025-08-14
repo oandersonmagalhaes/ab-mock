@@ -177,7 +177,6 @@ describe('matcher.ts', () => {
 
     describe('When dealing with special characters', () => {
       it('Then should handle URLs with hyphens in values but not parameter names', () => {
-        // Parameter names with hyphens are not supported by the current regex
         const result = matchPath(
           '/api/user-profiles/:userId',
           '/api/user-profiles/user-123'

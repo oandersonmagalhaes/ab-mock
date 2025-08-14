@@ -70,7 +70,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   pages: {
     signIn: '/auth/signin',
-    signOut: '/auth/signout', // Adicionada página de signout
+    signOut: '/auth/signout',
     error: '/auth/error',
   },
   session: {

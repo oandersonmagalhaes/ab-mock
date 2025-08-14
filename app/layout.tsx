@@ -1,4 +1,3 @@
-// app/layout.tsx
 import './globals.css';
 import { auth } from '@/lib/auth';
 import { UserMenu } from '@/components/UserMenu';

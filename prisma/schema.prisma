@@ -95,7 +95,6 @@ model User {
   accounts Account[]
   sessions Session[]
 
-  // Relationship with workspace
   workspaces WorkspaceMember[]
 }
 
@@ -134,12 +133,11 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-// Workspace membership
 model WorkspaceMember {
   id          String   @id @default(cuid())
   userId      String
   workspaceId String
-  role        String   @default("member") // "owner", "admin", "member"
+  role        String   @default("member")
   createdAt   DateTime @default(now())
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

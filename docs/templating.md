@@ -1,19 +1,19 @@
-# Regras de Template
+# Template Rules
 
-Este documento explica como funcionam as Regras (múltiplas respostas por rota) no seu Mock.
+This document explains how Rules (multiple responses per route) work in your Mock.
 
 ## Template
 
-Você pode usar variáveis no bodyTemplate:
+You can use variables in bodyTemplate:
 
 - `{{params.id}}`
-- `{{json query}}` (helper que serializa em JSON)
-- `{{now}}` (ISO datetime atual)
+- `{{json query}}` (helper that serializes to JSON)
+- `{{now}}` (current ISO datetime)
 - `{{request.method}}`
 - `{{json request.headers}}`
 - `{{json body}}`
 
-## Exemplo
+## Example
 
 ```json
 {

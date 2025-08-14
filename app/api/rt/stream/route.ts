@@ -1,4 +1,3 @@
-// app/api/rt/stream/route.ts
 import { bus } from '@/lib/events';
 
 export const GET = async (req: Request) => {

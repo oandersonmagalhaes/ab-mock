@@ -24,7 +24,6 @@ export default function SignOutClient({ session }: { session: Session }) {
   return (
     <main className="min-h-screen flex items-center justify-center">
       <div className="bg-zinc-800/50 border border-zinc-800 rounded-xl p-8 max-w-md w-full">
-        {/* Ícone de logout */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-zinc-800 mb-4">
             <svg
@@ -41,10 +40,9 @@ export default function SignOutClient({ session }: { session: Session }) {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold mb-2">Sair do ABMock</h1>
+          <h1 className="text-2xl font-bold mb-2">Sign out from ABMock</h1>
         </div>
 
-        {/* Informações do usuário */}
         {session?.user && (
           <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-4 mb-6">
             <div className="flex items-center gap-3">
@@ -63,12 +61,10 @@ export default function SignOutClient({ session }: { session: Session }) {
           </div>
         )}
 
-        {/* Mensagem de confirmação */}
         <p className="text-zinc-400 text-center mb-8">
-          Tem certeza que deseja sair da sua conta?
+          Are you sure you want to sign out from your account?
         </p>
 
-        {/* Botões de ação */}
         <div className="space-y-3">
           <button
             onClick={handleSignOut}
@@ -99,7 +95,7 @@ export default function SignOutClient({ session }: { session: Session }) {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   ></path>
                 </svg>
-                <span>Saindo...</span>
+                <span>Signing out...</span>
               </>
             ) : (
               <>
@@ -116,7 +112,7 @@ export default function SignOutClient({ session }: { session: Session }) {
                     d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                   />
                 </svg>
-                <span>Confirmar Logout</span>
+                <span>Confirm Sign Out</span>
               </>
             )}
           </button>
@@ -128,14 +124,13 @@ export default function SignOutClient({ session }: { session: Session }) {
                      rounded-lg px-4 py-3 transition-colors disabled:opacity-50 
                      disabled:cursor-not-allowed"
           >
-            Cancelar
+            Cancel
           </button>
         </div>
 
-        {/* Link alternativo */}
         <div className="mt-6 pt-6 border-t border-zinc-800">
           <p className="text-xs text-center text-zinc-500">
-            Você pode fazer login novamente a qualquer momento
+            You can sign in again at any time
           </p>
         </div>
       </div>

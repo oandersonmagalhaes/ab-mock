@@ -54,7 +54,7 @@ export function MockEditor({
     });
     if (!res.ok) alert('Failed to reorder rules');
   }
-  // carrega detalhes (inclui rules) quando muda o mock.id
+
   const loadDetails = async () => {
     const res = await fetch(`/api/admin/mocks/${mock.id}`, {
       cache: 'no-store',
@@ -65,7 +65,6 @@ export function MockEditor({
       setRules(data.rules || []);
       setEtag(res.headers.get('etag') || undefined);
     } else {
-      // fallback: mantém o que veio por props
       setForm(mock);
       setRules(mock.rules || []);
     }
@@ -76,7 +75,6 @@ export function MockEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mock?.id]);
 
-  // atalhos de save vindos do Monaco (Ctrl/Cmd+S)
   useEffect(() => {
     const handler = () => save();
     window.addEventListener('mock-save', handler as EventListener);
@@ -251,7 +249,7 @@ export function MockEditor({
                     setSelectedRuleId(selectedRuleId === r.id ? null : r.id)
                   }
                   onChange={async nr => {
-                    setRules(prev => prev.map(x => (x.id === r.id ? nr : x))); // otimista
+                    setRules(prev => prev.map(x => (x.id === r.id ? nr : x)));
                     const res = await fetch(`/api/admin/rules/${r.id}`, {
                       method: 'PATCH',
                       headers: { 'content-type': 'application/json' },

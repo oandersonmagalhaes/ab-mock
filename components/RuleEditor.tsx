@@ -75,7 +75,6 @@ export function RuleEditor({
         </button>
       </div>
 
-      {/* Conteúdo expandido em abas */}
       {selected && (
         <div className="p-3 pt-0">
           <Tabs

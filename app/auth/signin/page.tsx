@@ -78,7 +78,7 @@ export default function SignIn() {
 
           {!providers.github && !providers.okta && (
             <p className="text-zinc-500 text-center">
-              Nenhum provedor de autenticação configurado
+              No authentication provider configured
             </p>
           )}
         </div>

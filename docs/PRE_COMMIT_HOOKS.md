@@ -1,62 +1,62 @@
-# Sistema de Hooks de Pré-commit
+# Pre-commit Hooks System
 
-Este projeto utiliza **Husky** e **lint-staged** para garantir a qualidade do código antes de cada commit.
+This project uses **Husky** and **lint-staged** to ensure code quality before each commit.
 
-## Configuração
+## Configuration
 
-### Ferramentas Instaladas
+### Installed Tools
 
-- **ESLint**: Linting para JavaScript/TypeScript
-- **Prettier**: Formatação de código
-- **Husky**: Hooks do Git
-- **lint-staged**: Executa comandos apenas em arquivos staged
+- **ESLint**: Linting for JavaScript/TypeScript
+- **Prettier**: Code formatting
+- **Husky**: Git hooks
+- **lint-staged**: Runs commands only on staged files
 
-### Scripts Disponíveis
+### Available Scripts
 
 ```bash
-# Executar lint em todo o projeto
+# Run lint on entire project
 pnpm lint
 
-# Verificar lint sem corrigir
+# Check lint without fixing
 pnpm lint:check
 
-# Formatar todo o projeto
+# Format entire project
 pnpm format
 
-# Verificar formatação sem corrigir
+# Check formatting without fixing
 pnpm format:check
 ```
 
-## Como Funciona
+## How It Works
 
-### Hook de Pré-commit
+### Pre-commit Hook
 
-Sempre que você executa `git commit`, o seguinte processo acontece automaticamente:
+Whenever you run `git commit`, the following process happens automatically:
 
-1. **lint-staged** executa nos arquivos modificados:
-   - **ESLint** corrige problemas de código automaticamente
-   - **Prettier** formata o código
-2. **Testes** são executados para garantir que nada foi quebrado
+1. **lint-staged** runs on modified files:
+   - **ESLint** fixes code issues automatically
+   - **Prettier** formats the code
+2. **Tests** are run to ensure nothing is broken
 
-3. Se tudo passar, o commit é aceito. Caso contrário, é rejeitado.
+3. If everything passes, the commit is accepted. Otherwise, it's rejected.
 
-### Arquivos Configurados
+### Configured Files
 
 #### `eslint.config.mjs`
 
-- Configuração do ESLint com TypeScript
-- Regras para React Hooks
-- Integração com Prettier
+- ESLint configuration with TypeScript
+- Rules for React Hooks
+- Integration with Prettier
 
 #### `.prettierrc.json`
 
-- Configuração de formatação
-- Estilo: single quotes, semicolons, etc.
+- Formatting configuration
+- Style: single quotes, semicolons, etc.
 
 #### `.husky/pre-commit`
 
-- Hook que executa antes de cada commit
-- Roda lint-staged e testes
+- Hook that runs before each commit
+- Runs lint-staged and tests
 
 #### `package.json` - lint-staged
 
@@ -71,32 +71,32 @@ Sempre que você executa `git commit`, o seguinte processo acontece automaticame
 
 ## Troubleshooting
 
-### Bypass do Hook (Use com cuidado!)
+### Bypass Hook (Use with caution!)
 
 ```bash
 git commit --no-verify -m "commit message"
 ```
 
-### Executar Manualmente
+### Run Manually
 
 ```bash
-# Executar lint-staged manualmente
+# Run lint-staged manually
 pnpm lint-staged
 
-# Formatar arquivo específico
-npx prettier --write arquivo.ts
+# Format specific file
+npx prettier --write file.ts
 
-# Lint arquivo específico
-npx eslint arquivo.ts --fix
+# Lint specific file
+npx eslint file.ts --fix
 ```
 
-### Erros Comuns
+### Common Errors
 
-1. **Erro de lint**: Corrija os problemas apontados pelo ESLint
-2. **Erro de formatação**: Execute `pnpm format` para corrigir
-3. **Teste falhando**: Corrija os testes antes de fazer commit
+1. **Lint error**: Fix the issues pointed out by ESLint
+2. **Formatting error**: Run `pnpm format` to fix
+3. **Test failing**: Fix the tests before committing
 
-## Personalização
+## Customization
 
-Para ajustar as regras de lint, edite o arquivo `eslint.config.mjs`.
-Para ajustar a formatação, edite o arquivo `.prettierrc.json`.
+To adjust lint rules, edit the `eslint.config.mjs` file.
+To adjust formatting, edit the `.prettierrc.json` file.

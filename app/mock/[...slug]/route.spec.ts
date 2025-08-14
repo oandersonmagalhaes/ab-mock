@@ -19,7 +19,6 @@ import {
   CONNECT,
 } from './route';
 
-// Mock das dependências
 jest.mock('@/lib/db', () => ({
   prisma: {
     environment: {
@@ -53,8 +52,6 @@ import { prisma } from '@/lib/db';
 import { matchPath } from '@/lib/matcher';
 import { renderTemplate } from '@/lib/template';
 import { matchWhen } from '@/lib/conditions';
-
-// Helpers para criar mocks
 const mockPrisma = prisma as any;
 const mockMatchPath = matchPath as jest.MockedFunction<typeof matchPath>;
 const mockRenderTemplate = renderTemplate as jest.MockedFunction<
@@ -94,7 +91,6 @@ describe('app/mock/[...slug]/route.ts', () => {
 
   const mockParams = { params: { slug: ['collection1', 'users', '123'] } };
 
-  // Helper functions to create proper mock data
   const createMockEnvironment = (id = 'env-1', name = 'dev') => ({
     id,
     name,
@@ -589,7 +585,6 @@ describe('app/mock/[...slug]/route.ts', () => {
 
       await POST(request, { params: { slug: ['collection1', 'users'] } });
 
-      // Verifica se a função de renderização foi chamada
       expect(mockRenderTemplate).toHaveBeenCalledWith(
         '{"received": "{{body.name}}"}',
         expect.objectContaining({
