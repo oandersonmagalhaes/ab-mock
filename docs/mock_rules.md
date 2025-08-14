@@ -1,28 +1,28 @@
-# Regras de Resposta (MockRule) — Guia Completo
+# Response Rules (MockRule) — Complete Guide
 
-Este documento explica como funcionam as Regras (múltiplas respostas por rota) no seu Mock.
+This document explains how Rules (multiple responses per route) work in your Mock.
 
-## Sintaxe de condições (whenJson)
+## Condition syntax (whenJson)
 
-O campo `whenJson` é um JSON que define condições sobre 4 domínios da requisição:
+The `whenJson` field is a JSON that defines conditions on 4 request domains:
 
-- params: parâmetros de rota (ex.: :id)
+- params: route parameters (e.g., :id)
 - query: querystring
-- headers: cabeçalhos (comparações case-insensitive)
-- body: corpo (JSON, form-data parseado, ou texto)
+- headers: headers (case-insensitive comparisons)
+- body: body (JSON, parsed form-data, or text)
 
-## Operadores suportados
+## Supported operators
 
-- Igualdade simples: "id": "123"
+- Simple equality: "id": "123"
 - $eq: { "$eq": "123" }
 - $ne: { "$ne": "Bearer 123" }
 - $in: { "$in": ["A", "B", "C"] }
 - $regex: { "$regex": "^abc" } (JS RegExp)
-- $exists: { "$exists": true } (testa presença da chave)
+- $exists: { "$exists": true } (tests for key presence)
 
-Observação: Headers são normalizados para minúsculas. Use authorization, não Authorization.
+Note: Headers are normalized to lowercase. Use authorization, not Authorization.
 
-## Exemplo
+## Example
 
 ```json
 {

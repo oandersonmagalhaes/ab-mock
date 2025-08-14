@@ -1,4 +1,3 @@
-// app/api/admin/mocks/[id]/rules/route.ts  (listar/criar)
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { bus } from '@/lib/events';

@@ -1,6 +1,5 @@
 require('@testing-library/jest-dom');
 
-// Mock IntersectionObserver
 global.IntersectionObserver = class IntersectionObserver {
   constructor() {}
   observe() {
@@ -14,7 +13,6 @@ global.IntersectionObserver = class IntersectionObserver {
   }
 };
 
-// Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
   constructor() {}
   observe() {
@@ -28,7 +26,6 @@ global.ResizeObserver = class ResizeObserver {
   }
 };
 
-// Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: jest.fn().mockImplementation(query => ({
@@ -43,7 +40,6 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-// Mock Web APIs for Next.js
 global.Request = class Request {
   constructor(input, init) {
     this.url = typeof input === 'string' ? input : input.url;

@@ -22,7 +22,7 @@ export default function Home() {
   }, []);
 
   const create = async () => {
-    if (!form.name || !form.slug) return alert('Nome e slug são obrigatórios');
+    if (!form.name || !form.slug) return alert('Name and slug are required');
     const res = await fetch('/api/admin/collections', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
