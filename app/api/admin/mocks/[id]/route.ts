@@ -4,10 +4,11 @@ import { bus } from '@/lib/events';
 
 export async function GET(
   _: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const mock = await prisma.mockRoute.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { /* @ts-ignore */ rules: { orderBy: { order: 'asc' } } },
   });
   if (!mock) return NextResponse.json({ error: 'not found' }, { status: 404 });
@@ -18,12 +19,13 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const ifMatch = req.headers.get('if-match')?.replaceAll('"', '');
   const incoming = await req.json();
   const current = await prisma.mockRoute.findUnique({
-    where: { id: params.id },
+    where: { id },
   });
   if (!current)
     return NextResponse.json({ error: 'not found' }, { status: 404 });
@@ -36,7 +38,7 @@ export async function PATCH(
   }
 
   const updated = await prisma.mockRoute.update({
-    where: { id: params.id },
+    where: { id },
     data: {
       method: incoming.method?.toUpperCase() ?? current.method,
       path: incoming.path ?? current.path,
@@ -57,9 +59,10 @@ export async function PATCH(
 
 export async function DELETE(
   _: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  await prisma.mockRoute.delete({ where: { id: params.id } });
-  bus.publish({ type: 'mock.deleted', id: params.id });
+  const { id } = await params;
+  await prisma.mockRoute.delete({ where: { id } });
+  bus.publish({ type: 'mock.deleted', id });
   return NextResponse.json({ ok: true });
 }

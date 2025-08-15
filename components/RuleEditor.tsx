@@ -34,11 +34,11 @@ export function RuleEditor({
 
   return (
     <div
-      className={`border border-zinc-700 rounded-xl ${selected ? 'bg-zinc-900' : 'bg-zinc-950'}`}
+      className={`border rounded-xl ${selected ? ' border-emerald-700 bg-zinc-800/50 backdrop-blur' : ' border-zinc-700 bg-zinc-900/50 backdrop-blur'}`}
     >
       <div
         className="flex items-center gap-2 px-3 py-2 cursor-pointer select-none"
-        title="Clique para expandir/contrair. Arraste para reordenar."
+        title="Click to expand/collapse. Drag to reorder."
         onClick={onSelect}
         draggable={false}
       >
@@ -48,10 +48,10 @@ export function RuleEditor({
           value={r.name || ''}
           onChange={e => patch({ name: e.target.value })}
           onClick={e => e.stopPropagation()}
-          placeholder="Nome da regra"
+          placeholder="Rule name"
         />
         <span className="text-xs px-2 py-1 rounded border border-zinc-700">
-          order: {r.order ?? '—'}
+          Order: {r.order ?? '—'}
         </span>
         <label
           className="text-xs flex items-center gap-2 ml-2"
@@ -62,7 +62,7 @@ export function RuleEditor({
             checked={!!r.enabled}
             onChange={e => patch({ enabled: e.target.checked })}
           />
-          Ativa
+          Enabled
         </label>
         <button
           onClick={e => {
@@ -71,7 +71,7 @@ export function RuleEditor({
           }}
           className="ml-2 text-red-400 hover:underline"
         >
-          Excluir
+          Delete
         </button>
       </div>
 

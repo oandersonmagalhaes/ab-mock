@@ -134,7 +134,7 @@ describe('CollectionPage', () => {
 
     expect(screen.getByText('test-collection')).toBeInTheDocument();
     expect(screen.getByText('← Collections')).toBeInTheDocument();
-    expect(screen.getByText('New Mock')).toBeInTheDocument();
+    expect(screen.getByText('NEW MOCK')).toBeInTheDocument();
   });
 
   it('loads mocks from API on mount', async () => {
@@ -164,6 +164,9 @@ describe('CollectionPage', () => {
   });
 
   it('shows placeholder when no mock is selected', async () => {
+    // Mock empty response to ensure no mocks are loaded
+    mockFetch.mockImplementationOnce(() => createMockResponse([]));
+
     await act(async () => {
       render(<CollectionPage />);
     });
@@ -231,11 +234,11 @@ describe('CollectionPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('New Mock')).toBeInTheDocument();
+      expect(screen.getByText('NEW MOCK')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('New Mock'));
+      fireEvent.click(screen.getByText('NEW MOCK'));
     });
 
     await waitFor(() => {
@@ -267,11 +270,11 @@ describe('CollectionPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('New Mock')).toBeInTheDocument();
+      expect(screen.getByText('NEW MOCK')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('New Mock'));
+      fireEvent.click(screen.getByText('NEW MOCK'));
     });
 
     await waitFor(() => {
@@ -360,7 +363,7 @@ describe('CollectionPage', () => {
   it('handles delete callback from MockEditor', async () => {
     mockFetch
       .mockImplementationOnce(() => createMockResponse(mockMocks))
-      .mockImplementationOnce(() => createMockResponse([mockMocks[1]])); // One mock deleted
+      .mockImplementationOnce(() => createMockResponse([])); // All mocks deleted
 
     await act(async () => {
       render(<CollectionPage />);
@@ -521,6 +524,8 @@ describe('CollectionPage', () => {
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalled();
+      // Wait for loading to complete and make sure we don't have Loading... text
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
     });
 
     // Should not crash and show empty state
@@ -541,11 +546,11 @@ describe('CollectionPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('New Mock')).toBeInTheDocument();
+      expect(screen.getByText('NEW MOCK')).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('New Mock'));
+      fireEvent.click(screen.getByText('NEW MOCK'));
     });
 
     await waitFor(() => {
