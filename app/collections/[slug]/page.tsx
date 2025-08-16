@@ -73,12 +73,36 @@ export default function CollectionPage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <aside className="md:col-span-1 space-y-2">
           {isLoading ? (
-            <div className="text-sm opacity-75">Loading...</div>
+            <div className="flex items-center justify-center py-4">
+              <svg
+                className="mr-3 -ml-1 size-5 animate-spin text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span className="sr-only">Loading...</span>
+            </div>
           ) : (
             <>
               <button
                 className="w-full text-left border border-zinc-700 rounded px-3 py-2 hover:border-zinc-500 bg-zinc-800/50"
                 onClick={async () => {
+                  setIsLoading(true);
+                  setSel(null);
                   const res = await fetch('/api/admin/mocks', {
                     method: 'POST',
                     headers: { 'content-type': 'application/json' },
@@ -96,10 +120,27 @@ export default function CollectionPage() {
                   if (res.ok) load();
                 }}
               >
-                <div className="text-sm opacity-75">
-                  Click here to add a new request
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-emerald-400/10 border border-emerald-400/30 p-1 flex items-center justify-center">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5 text-emerald-400 flex-shrink-0"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-sm opacity-75">
+                      Click here to add a new request
+                    </div>
+                    <div className="font-mono truncate">NEW MOCK</div>
+                  </div>
                 </div>
-                <div className="font-mono truncate">NEW MOCK</div>
               </button>
               <hr className="border-zinc-700 mt-3 mb-3" />
               {list.map(m => (
@@ -128,8 +169,32 @@ export default function CollectionPage() {
                 load();
               }}
             />
+          ) : isLoading ? (
+            <div className="flex items-center justify-center py-4">
+              <svg
+                className="mr-3 -ml-1 size-5 animate-spin text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span className="sr-only">Loading...</span>
+            </div>
           ) : (
-            <div className="text-zinc-400">Selecione um mock para editar</div>
+            <div className="text-zinc-400">Select a mock to edit</div>
           )}
         </section>
       </section>

@@ -172,9 +172,7 @@ describe('CollectionPage', () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByText('Selecione um mock para editar')
-      ).toBeInTheDocument();
+      expect(screen.getByText('Select a mock to edit')).toBeInTheDocument();
     });
   });
 
@@ -386,9 +384,7 @@ describe('CollectionPage', () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByText('Selecione um mock para editar')
-      ).toBeInTheDocument();
+      expect(screen.getByText('Select a mock to edit')).toBeInTheDocument();
       expect(mockFetch).toHaveBeenCalledTimes(2); // Initial load + delete callback reload
     });
   });
@@ -502,9 +498,7 @@ describe('CollectionPage', () => {
 
     await waitFor(
       () => {
-        expect(
-          screen.getByText('Selecione um mock para editar')
-        ).toBeInTheDocument();
+        expect(screen.getByText('Select a mock to edit')).toBeInTheDocument();
       },
       { timeout: 1000 }
     );
@@ -529,9 +523,7 @@ describe('CollectionPage', () => {
     });
 
     // Should not crash and show empty state
-    expect(
-      screen.getByText('Selecione um mock para editar')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Select a mock to edit')).toBeInTheDocument();
 
     consoleSpy.mockRestore();
   });
