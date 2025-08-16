@@ -111,7 +111,7 @@ export function CodeEditor({
   return (
     <>
       {!isEditorReady && (
-        <div className="absolute inset-1 grid place-items-center">
+        <div className="absolute">
           <Loading />
         </div>
       )}
