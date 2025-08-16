@@ -5,6 +5,14 @@
 :root {
   color-scheme: dark;
 }
+::selection {
+  background-color: rgba(16, 185, 129, 0.5);
+  color: #fff;
+}
+::-moz-selection {
+  background-color: rgba(16, 185, 129, 0.5);
+  color: #fff;
+}
 html,
 body,
 #__next {
