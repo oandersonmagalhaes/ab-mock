@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Loading from '@/components/Loading';
 
 type Collection = {
   id: string;
@@ -10,12 +11,15 @@ type Collection = {
 };
 
 export default function Home() {
+  const [isLoading, setIsLoading] = useState(true);
   const [list, setList] = useState<Collection[]>([]);
   const [form, setForm] = useState({ name: '', slug: '', imageUrl: '' });
 
   const load = async () => {
+    setIsLoading(true);
     const res = await fetch('/api/admin/collections', { cache: 'no-store' });
     setList(await res.json());
+    setIsLoading(false);
   };
   useEffect(() => {
     load();
@@ -70,12 +74,15 @@ export default function Home() {
           </button>
         </div>
       </header>
-
-      <section className="honeycomb-grid">
-        {list.map(c => (
-          <CollectionCard key={c.id} c={c} />
-        ))}
-      </section>
+      {isLoading ? (
+        <Loading />
+      ) : (
+        <section className="honeycomb-grid">
+          {list.map(c => (
+            <CollectionCard key={c.id} c={c} />
+          ))}
+        </section>
+      )}
     </main>
   );
 }

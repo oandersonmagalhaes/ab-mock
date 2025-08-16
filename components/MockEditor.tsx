@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { RuleEditor } from './RuleEditor';
+import Loading from './Loading';
 
 export function MockEditor({
   env,
@@ -17,6 +18,7 @@ export function MockEditor({
   onDeleted: () => void;
 }) {
   const [form, setForm] = useState(mock);
+  const [isSaving, setIsSaving] = useState(false);
   const [etag, setEtag] = useState<string | undefined>(undefined);
   const [rules, setRules] = useState<any[]>(mock.rules || []);
   const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null);
@@ -84,10 +86,12 @@ export function MockEditor({
   }, [form, etag]);
 
   const save = async () => {
+    setIsSaving(true);
     try {
       JSON.parse(form.headersJson || '{}');
     } catch {
       alert('Headers must be valid JSON.');
+      setIsSaving(false);
       return;
     }
 
@@ -102,10 +106,12 @@ export function MockEditor({
     if (res.status === 409) {
       alert('Version conflict: reloading...');
       await loadDetails();
+      setIsSaving(false);
       return;
     }
     setEtag(res.headers.get('etag') || undefined);
     if (res.ok) onSaved();
+    setIsSaving(false);
   };
 
   const del = async () => {
@@ -149,7 +155,7 @@ export function MockEditor({
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                  name: 'Nova regra',
+                  name: `New rule ${rules.length + 1}`,
                   whenJson: '{}',
                   status: 200,
                   delayMs: 0,
@@ -306,10 +312,19 @@ export function MockEditor({
 
       <div className="flex gap-2 justify-center">
         <button
-          onClick={save}
-          className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2"
+          onClick={isSaving ? undefined : save}
+          className={`bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2 ${isSaving && 'opacity-50 cursor-not-allowed'}`}
         >
-          Save
+          <span className="inline-flex items-center gap-2">
+            {isSaving ? (
+              <>
+                <Loading size={3} />
+                <span>SAVING...</span>
+              </>
+            ) : (
+              <span>SAVE</span>
+            )}
+          </span>
         </button>
         <button
           onClick={del}
