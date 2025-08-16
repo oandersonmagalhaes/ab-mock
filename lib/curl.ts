@@ -3,21 +3,23 @@ type CondVal =
   | number
   | boolean
   | { $eq?: any; $ne?: any; $in?: any[]; $regex?: string; $exists?: boolean };
+export type CurlHttpMethod =
+  | 'GET'
+  | 'POST'
+  | 'PUT'
+  | 'PATCH'
+  | 'DELETE'
+  | 'HEAD'
+  | 'OPTIONS'
+  | 'TRACE'
+  | 'CONNECT';
 
+export type CurlEnv = 'dev' | 'hml' | 'prd';
 export function buildCurlExamples(opts: {
   baseUrl?: string;
-  env?: 'dev' | 'hml' | 'prd';
+  env?: CurlEnv;
   collectionSlug: string;
-  method:
-    | 'GET'
-    | 'POST'
-    | 'PUT'
-    | 'PATCH'
-    | 'DELETE'
-    | 'HEAD'
-    | 'OPTIONS'
-    | 'TRACE'
-    | 'CONNECT';
+  method: CurlHttpMethod;
   path: string;
   whenJson: string;
 }): string[] {

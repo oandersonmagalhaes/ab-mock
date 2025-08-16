@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { buildCurlExamples } from '@/lib/curl';
+import { buildCurlExamples, CurlEnv, CurlHttpMethod } from '@/lib/curl';
 
 export function CurlExamples({
   env,
@@ -9,9 +9,9 @@ export function CurlExamples({
   path,
   whenJson,
 }: {
-  env: string;
+  env: CurlEnv;
   collectionSlug: string;
-  method: string;
+  method: CurlHttpMethod;
   path: string;
   whenJson: string;
 }) {
