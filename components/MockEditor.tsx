@@ -157,9 +157,11 @@ export function MockEditor({
       <div className="mt-6 space-y-2">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-medium">Responses/Rules</h3>
+
           <button
             className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm"
             onClick={async () => {
+              setIsLoading(true);
               const res = await fetch(`/api/admin/mocks/${mock.id}/rules`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -179,6 +181,7 @@ export function MockEditor({
                 return;
               }
               await loadDetails();
+              setIsLoading(false);
               onSaved();
             }}
           >
