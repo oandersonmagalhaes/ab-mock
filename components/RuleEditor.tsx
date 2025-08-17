@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { CodeEditor } from './CodeEditor';
 import { Tabs } from './Tabs';
 import { CurlExamples } from './CurlExamples';
+import { CurlEnv, CurlHttpMethod } from '@/lib/curl';
 
 export function RuleEditor({
   rule,
@@ -231,9 +232,9 @@ export function RuleEditor({
                 label: 'cURL',
                 content: (
                   <CurlExamples
-                    env={env}
+                    env={env as CurlEnv}
                     collectionSlug={collectionSlug}
-                    method={routeMethod}
+                    method={routeMethod as CurlHttpMethod}
                     path={routePath}
                     whenJson={r.whenJson || '{}'}
                   />
