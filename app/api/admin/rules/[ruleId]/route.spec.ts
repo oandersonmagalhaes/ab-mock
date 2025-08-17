@@ -20,17 +20,9 @@ jest.mock('@/lib/db', () => ({
   },
 }));
 
-jest.mock('@/lib/events', () => ({
-  bus: {
-    publish: jest.fn(),
-  },
-}));
-
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 const mockPrisma = prisma as any;
-const mockBus = bus as any;
 
 describe('app/api/admin/rules/[ruleId]/route.ts', () => {
   beforeEach(() => {
@@ -197,10 +189,7 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
             enabled: false,
           },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: originalRule.routeId,
-        });
+
         expect(response.status).toBe(200);
         expect(jsonData).toEqual({
           ...updatedRule,
@@ -237,10 +226,6 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
             enabled: undefined,
           },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: originalRule.routeId,
-        });
         expect(response.status).toBe(200);
         expect(jsonData).toEqual({
           ...updatedRule,
@@ -267,10 +252,7 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
           where: { id: 'different-rule-id' },
           data: updateData,
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: originalRule.routeId,
-        });
+
         expect(response.status).toBe(200);
       });
 
@@ -324,7 +306,6 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
           where: { id: 'non-existent-rule' },
           data: updateData,
         });
-        expect(mockBus.publish).not.toHaveBeenCalled();
       });
     });
   });
@@ -344,10 +325,7 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
         expect(mockPrisma.mockRule.delete).toHaveBeenCalledWith({
           where: { id: 'rule-id' },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: mockRule.routeId,
-        });
+
         expect(response.status).toBe(200);
         expect(jsonData).toEqual({ ok: true });
       });
@@ -365,10 +343,7 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
         expect(mockPrisma.mockRule.delete).toHaveBeenCalledWith({
           where: { id: 'another-rule-id' },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: mockRule.routeId,
-        });
+
         expect(response.status).toBe(200);
         expect(jsonData).toEqual({ ok: true });
       });
@@ -389,7 +364,6 @@ describe('app/api/admin/rules/[ruleId]/route.ts', () => {
         expect(mockPrisma.mockRule.delete).toHaveBeenCalledWith({
           where: { id: 'non-existent-rule' },
         });
-        expect(mockBus.publish).not.toHaveBeenCalled();
       });
     });
   });

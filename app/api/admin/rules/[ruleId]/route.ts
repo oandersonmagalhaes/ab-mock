@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 export async function GET(
   _: NextRequest,
@@ -29,7 +28,6 @@ export async function PATCH(
       enabled: incoming.enabled,
     },
   });
-  bus.publish({ type: 'mock.updated', id: r.routeId });
   return NextResponse.json(r);
 }
 export async function DELETE(
@@ -37,7 +35,6 @@ export async function DELETE(
   { params }: { params: { ruleId: string } }
 ) {
   const { ruleId } = await params;
-  const r = await prisma.mockRule.delete({ where: { id: ruleId } });
-  bus.publish({ type: 'mock.updated', id: r.routeId });
+  await prisma.mockRule.delete({ where: { id: ruleId } });
   return NextResponse.json({ ok: true });
 }

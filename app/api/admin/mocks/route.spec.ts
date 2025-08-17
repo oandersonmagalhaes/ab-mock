@@ -27,18 +27,9 @@ jest.mock('@/lib/db', () => ({
     },
   },
 }));
-
-jest.mock('@/lib/events', () => ({
-  bus: {
-    publish: jest.fn(),
-  },
-}));
-
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 const mockPrisma = prisma as any;
-const mockBus = bus as any;
 
 describe('app/api/admin/mocks/route.ts', () => {
   beforeEach(() => {
@@ -397,10 +388,7 @@ describe('app/api/admin/mocks/route.ts', () => {
             bodyTemplate: '{"message":"ok","time":"{{now}}"}',
           },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.created',
-          id: 'route-1',
-        });
+
         expect(response.status).toBe(201);
         expect(response.headers.get('ETag')).toBe(`"${mockRoute.version}"`);
         expect(jsonData).toEqual({
@@ -524,7 +512,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         });
         expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
         expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
-        expect(mockBus.publish).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
         expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
       });
@@ -557,7 +544,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         });
         expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
         expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
-        expect(mockBus.publish).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
         expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
       });
@@ -589,7 +575,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         });
         expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
         expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
-        expect(mockBus.publish).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
         expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
       });

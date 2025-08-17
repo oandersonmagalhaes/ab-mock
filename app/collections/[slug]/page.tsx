@@ -54,12 +54,6 @@ export default function CollectionPage() {
     load();
   }, [load]);
 
-  useEffect(() => {
-    const es = new EventSource('/api/rt/stream');
-    es.onmessage = () => load();
-    return () => es.close();
-  }, [load]);
-
   return (
     <main className="p-6 max-w-6xl mx-auto">
       <header className="flex items-center gap-4 mb-6">

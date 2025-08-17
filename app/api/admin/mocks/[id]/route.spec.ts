@@ -20,17 +20,9 @@ jest.mock('@/lib/db', () => ({
   },
 }));
 
-jest.mock('@/lib/events', () => ({
-  bus: {
-    publish: jest.fn(),
-  },
-}));
-
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 const mockPrisma = prisma as any;
-const mockBus = bus as any;
 
 describe('app/api/admin/mocks/[id]/route.ts', () => {
   beforeEach(() => {
@@ -190,10 +182,7 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
             version: { increment: 1 },
           },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: 'mock-id',
-        });
+
         expect(response.status).toBe(200);
         expect(response.headers.get('ETag')).toBe('"2"');
         expect(jsonData).toEqual({
@@ -259,7 +248,6 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
           where: { id: 'mock-id' },
         });
         expect(mockPrisma.mockRoute.update).not.toHaveBeenCalled();
-        expect(mockBus.publish).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
         expect(jsonData).toEqual({ error: 'not found' });
       });
@@ -285,7 +273,6 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
           where: { id: 'mock-id' },
         });
         expect(mockPrisma.mockRoute.update).not.toHaveBeenCalled();
-        expect(mockBus.publish).not.toHaveBeenCalled();
         expect(response.status).toBe(409);
         expect(jsonData).toEqual({
           error: 'version_conflict',
@@ -310,7 +297,6 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
         const response = await PATCH(request, params);
 
         expect(mockPrisma.mockRoute.update).toHaveBeenCalled();
-        expect(mockBus.publish).toHaveBeenCalled();
         expect(response.status).toBe(200);
       });
     });
@@ -357,10 +343,7 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
         expect(mockPrisma.mockRoute.delete).toHaveBeenCalledWith({
           where: { id: 'mock-id' },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.deleted',
-          id: 'mock-id',
-        });
+
         expect(response.status).toBe(200);
         expect(jsonData).toEqual({ ok: true });
       });
@@ -376,10 +359,7 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
         expect(mockPrisma.mockRoute.delete).toHaveBeenCalledWith({
           where: { id: 'different-id' },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.deleted',
-          id: 'different-id',
-        });
+
         expect(response.status).toBe(200);
       });
     });
@@ -399,7 +379,6 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
         expect(mockPrisma.mockRoute.delete).toHaveBeenCalledWith({
           where: { id: 'non-existent-id' },
         });
-        expect(mockBus.publish).not.toHaveBeenCalled();
       });
     });
   });

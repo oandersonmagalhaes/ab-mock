@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 export async function GET(
   _: NextRequest,
@@ -51,7 +50,6 @@ export async function PATCH(
     },
   });
 
-  bus.publish({ type: 'mock.updated', id: updated.id });
   return new NextResponse(JSON.stringify(updated), {
     headers: { ETag: `"${updated.version}"` },
   });
@@ -63,6 +61,5 @@ export async function DELETE(
 ) {
   const { id } = await params;
   await prisma.mockRoute.delete({ where: { id } });
-  bus.publish({ type: 'mock.deleted', id });
   return NextResponse.json({ ok: true });
 }

@@ -20,17 +20,9 @@ jest.mock('@/lib/db', () => ({
   },
 }));
 
-jest.mock('@/lib/events', () => ({
-  bus: {
-    publish: jest.fn(),
-  },
-}));
-
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 const mockPrisma = prisma as any;
-const mockBus = bus as any;
 
 describe('app/api/admin/mocks/[id]/rules/route.ts', () => {
   beforeEach(() => {
@@ -184,10 +176,6 @@ describe('app/api/admin/mocks/[id]/rules/route.ts', () => {
             enabled: true,
           },
         });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: 'mock-id',
-        });
         expect(response.status).toBe(201);
         expect(jsonData).toEqual({
           ...createdRule,
@@ -224,10 +212,6 @@ describe('app/api/admin/mocks/[id]/rules/route.ts', () => {
             bodyTemplate: '{}',
             enabled: true,
           },
-        });
-        expect(mockBus.publish).toHaveBeenCalledWith({
-          type: 'mock.updated',
-          id: 'mock-id',
         });
         expect(response.status).toBe(201);
         expect(jsonData).toEqual({
