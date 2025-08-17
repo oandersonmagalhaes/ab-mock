@@ -1,11 +1,11 @@
 # ABMock (MVP)
 
-Mock admin with dark theme, real-time editing (SSE), Monaco Editor, Prisma + SQLite, and a mock engine with Handlebars templates.
+Mock admin with dark theme, real-time editing (SSE), Monaco Editor, Prisma + PostgreSQL, and a mock engine with Handlebars templates.
 
 ## Stack
 
 - Next.js 14 (App Router) + TypeScript
-- Prisma + SQLite (switch to Postgres whenever you want)
+- Prisma + PostgreSQL (with SQLite option for local development)
 - Tailwind (dark)
 - SSE for realtime (ready to swap for Redis Pub/Sub)
 
@@ -49,11 +49,47 @@ GITHUB_SECRET=your_github_client_secret
 
 ## Quick setup
 
+### Option 1: PostgreSQL (Recommended for Production)
+
+1. Start PostgreSQL with Docker:
+
+```bash
+docker compose up -d
+```
+
+2. Copy environment variables:
+
+```bash
+cp .env.example .env
+```
+
+3. Install dependencies and setup database:
+
 ```bash
 pnpm i
 pnpm prisma:push
 pnpm seed           # creates Default Workspace and envs: dev/staging/prod
 pnpm dev            # http://localhost:3000
+```
+
+### Option 2: SQLite (Local Development)
+
+1. Update `prisma/schema.prisma` to use SQLite:
+
+```prisma
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+```
+
+2. Setup the project:
+
+```bash
+pnpm i
+pnpm prisma:push
+pnpm seed
+pnpm dev
 ```
 
 > If you use npm/yarn, adjust the commands.
@@ -105,9 +141,39 @@ pnpm dev            # http://localhost:3000
 
 - Already configured with class-based dark mode on `<html class="dark">`.
 
+## Database Configuration
+
+### PostgreSQL (Default)
+
+The project uses PostgreSQL by default. Environment variables:
+
+```bash
+DATABASE_URL="postgresql://abmock_user:abmock_password@localhost:5432/abmock_db?schema=public"
+```
+
+### SQLite (Local Development Alternative)
+
+For local development, you can switch to SQLite by updating the `prisma/schema.prisma` file:
+
+```prisma
+// Comment out the PostgreSQL datasource
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+// Uncomment the SQLite datasource
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+```
+
 ## Switching to Postgres
 
-- In `prisma/schema.prisma`, change the datasource to `provider = "postgresql"` and set `DATABASE_URL` in `.env`.
+- The project now uses PostgreSQL by default.
+- Use `docker compose up -d` to start a local PostgreSQL instance.
+- Set the database environment variables in your `.env` file.
 - Run `pnpm prisma:push`.
 
 ## How to test
