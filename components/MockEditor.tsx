@@ -74,13 +74,15 @@ export function MockEditor({
   };
 
   useEffect(() => {
-    setSelectedRuleId(rules[0]?.id || null);
-  }, [rules]);
+    if (!rules.find(v => v.id === selectedRuleId)) {
+      setSelectedRuleId(rules[0]?.id || null);
+    }
+  }, [rules, selectedRuleId]);
 
   useEffect(() => {
     setIsLoading(true);
-    loadDetails();
-    setIsLoading(false);
+    console.log('Loading mock details...');
+    loadDetails().finally(() => setIsLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mock?.id]);
 
@@ -183,139 +185,149 @@ export function MockEditor({
             + New rule
           </button>
         </div>
-        {isLoading && <Loading />}
-        <div onDragOver={e => e.preventDefault()} className="space-y-3">
-          {(rules || []).map((r: any, idx: number) => {
-            const isDragging = dragFrom === idx;
-            const showTop = dragOver === idx && dragPos === 'top';
-            const showBottom = dragOver === idx && dragPos === 'bottom';
+        {isLoading ? (
+          <div className="flex justify-center space-y-3">
+            <Loading />
+          </div>
+        ) : (
+          <div onDragOver={e => e.preventDefault()} className="space-y-3">
+            {(rules || []).map((r: any, idx: number) => {
+              const isDragging = dragFrom === idx;
+              const showTop = dragOver === idx && dragPos === 'top';
+              const showBottom = dragOver === idx && dragPos === 'bottom';
 
-            return (
+              return (
+                <div
+                  key={r.id}
+                  className={`relative transition-transform ${isDragging ? 'opacity-60 scale-[0.99]' : ''}`}
+                  draggable
+                  onDragStart={e => {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                    setDragFrom(idx);
+                    setNiceDragImage(e);
+                  }}
+                  onDragEnd={() => {
+                    setDragFrom(null);
+                    setDragOver(null);
+                    setDragPos(null);
+                  }}
+                  onDragOver={e => {
+                    e.preventDefault();
+                    setDragOver(idx);
+                    setDragPos(computeEdge(e));
+                    e.dataTransfer.dropEffect = 'move';
+                  }}
+                  onDragLeave={() => {
+                    setDragOver(null);
+                    setDragPos(null);
+                  }}
+                  onDrop={async e => {
+                    const from = parseInt(
+                      e.dataTransfer.getData('text/plain'),
+                      10
+                    );
+                    const edge = dragPos || 'bottom';
+                    let to = idx + (edge === 'bottom' ? 1 : 0);
+                    if (Number.isNaN(from) || from === to || from + 1 === to) {
+                      setDragFrom(null);
+                      setDragOver(null);
+                      setDragPos(null);
+                      return;
+                    }
+                    const arr = [...rules];
+                    const [moved] = arr.splice(from, 1);
+                    if (from < to) to = to - 1;
+                    arr.splice(to, 0, moved);
+                    setRules(arr);
+
+                    await persistOrder(arr.map((x: any) => x.id));
+                    await loadDetails();
+                    onSaved();
+
+                    setDragFrom(null);
+                    setDragOver(null);
+                    setDragPos(null);
+                  }}
+                >
+                  {showTop && (
+                    <div className="absolute -top-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />
+                  )}
+                  {showBottom && (
+                    <div className="absolute -bottom-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />
+                  )}
+
+                  <RuleEditor
+                    rule={r}
+                    env={env}
+                    collectionSlug={collectionSlug}
+                    routeMethod={form.method}
+                    routePath={form.path}
+                    selected={selectedRuleId === r.id}
+                    onSelect={() =>
+                      setSelectedRuleId(selectedRuleId === r.id ? null : r.id)
+                    }
+                    index={idx}
+                    onChange={async nr => {
+                      setRules(prev => prev.map(x => (x.id === r.id ? nr : x)));
+                      const res = await fetch(`/api/admin/rules/${r.id}`, {
+                        method: 'PATCH',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify(nr),
+                      });
+                      if (!res.ok) alert('Falha ao salvar a regra');
+                      console.log('Rule updated:', nr);
+                      await loadDetails();
+                      onSaved();
+                    }}
+                    onDelete={async () => {
+                      const res = await fetch(`/api/admin/rules/${r.id}`, {
+                        method: 'DELETE',
+                      });
+                      if (!res.ok) alert('Failed to delete rule');
+                      await loadDetails();
+                      onSaved();
+                    }}
+                  />
+                </div>
+              );
+            })}
+
+            {Boolean(rules?.length) && (
               <div
-                key={r.id}
-                className={`relative transition-transform ${isDragging ? 'opacity-60 scale-[0.99]' : ''}`}
-                draggable
-                onDragStart={e => {
-                  e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('text/plain', String(idx));
-                  setDragFrom(idx);
-                  setNiceDragImage(e);
-                }}
-                onDragEnd={() => {
-                  setDragFrom(null);
-                  setDragOver(null);
-                  setDragPos(null);
-                }}
+                className="h-6 relative"
                 onDragOver={e => {
                   e.preventDefault();
-                  setDragOver(idx);
-                  setDragPos(computeEdge(e));
-                  e.dataTransfer.dropEffect = 'move';
-                }}
-                onDragLeave={() => {
-                  setDragOver(null);
-                  setDragPos(null);
+                  setDragOver(rules.length - 1);
+                  setDragPos('bottom');
                 }}
                 onDrop={async e => {
                   const from = parseInt(
                     e.dataTransfer.getData('text/plain'),
                     10
                   );
-                  const edge = dragPos || 'bottom';
-                  let to = idx + (edge === 'bottom' ? 1 : 0);
-                  if (Number.isNaN(from) || from === to || from + 1 === to) {
-                    setDragFrom(null);
-                    setDragOver(null);
-                    setDragPos(null);
-                    return;
-                  }
+                  if (Number.isNaN(from) || from === rules.length - 1) return;
                   const arr = [...rules];
                   const [moved] = arr.splice(from, 1);
-                  if (from < to) to = to - 1;
-                  arr.splice(to, 0, moved);
+                  arr.push(moved);
                   setRules(arr);
-
                   await persistOrder(arr.map((x: any) => x.id));
                   await loadDetails();
                   onSaved();
-
                   setDragFrom(null);
                   setDragOver(null);
                   setDragPos(null);
                 }}
               >
-                {showTop && (
-                  <div className="absolute -top-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />
+                {dragPos === 'bottom' && dragOver === rules.length - 1 && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 rounded" />
                 )}
-                {showBottom && (
-                  <div className="absolute -bottom-[6px] left-0 right-0 h-0.5 bg-emerald-500 rounded" />
-                )}
-
-                <RuleEditor
-                  rule={r}
-                  env={env}
-                  collectionSlug={collectionSlug}
-                  routeMethod={form.method}
-                  routePath={form.path}
-                  selected={selectedRuleId === r.id}
-                  onSelect={() =>
-                    setSelectedRuleId(selectedRuleId === r.id ? null : r.id)
-                  }
-                  index={idx}
-                  onChange={async nr => {
-                    setRules(prev => prev.map(x => (x.id === r.id ? nr : x)));
-                    const res = await fetch(`/api/admin/rules/${r.id}`, {
-                      method: 'PATCH',
-                      headers: { 'content-type': 'application/json' },
-                      body: JSON.stringify(nr),
-                    });
-                    if (!res.ok) alert('Falha ao salvar a regra');
-                    await loadDetails();
-                    onSaved();
-                  }}
-                  onDelete={async () => {
-                    const res = await fetch(`/api/admin/rules/${r.id}`, {
-                      method: 'DELETE',
-                    });
-                    if (!res.ok) alert('Failed to delete rule');
-                    await loadDetails();
-                    onSaved();
-                  }}
-                />
               </div>
-            );
-          })}
-
-          {Boolean(rules?.length) && (
-            <div
-              className="h-6 relative"
-              onDragOver={e => {
-                e.preventDefault();
-                setDragOver(rules.length - 1);
-                setDragPos('bottom');
-              }}
-              onDrop={async e => {
-                const from = parseInt(e.dataTransfer.getData('text/plain'), 10);
-                if (Number.isNaN(from) || from === rules.length - 1) return;
-                const arr = [...rules];
-                const [moved] = arr.splice(from, 1);
-                arr.push(moved);
-                setRules(arr);
-                await persistOrder(arr.map((x: any) => x.id));
-                await loadDetails();
-                onSaved();
-                setDragFrom(null);
-                setDragOver(null);
-                setDragPos(null);
-              }}
-            >
-              {dragPos === 'bottom' && dragOver === rules.length - 1 && (
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 rounded" />
-              )}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
+
       {!isLoading && (
         <div className="flex gap-2 justify-center">
           <button
