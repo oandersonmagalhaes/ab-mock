@@ -2,9 +2,16 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// If you are running locally with SQLite (for development):
+// datasource db {
+//   provider = "sqlite"
+//   url      = "file:./dev.db"
+// }
+
+// PostgreSQL configuration for production/staging
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Workspace {

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 export async function GET(
   _: NextRequest,
@@ -35,6 +34,5 @@ export async function POST(
       enabled: incoming.enabled ?? true,
     },
   });
-  bus.publish({ type: 'mock.updated', id: params.id });
   return NextResponse.json(rule, { status: 201 });
 }

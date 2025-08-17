@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { OnMount } from '@monaco-editor/react';
+import Loading from './Loading';
 
 import '@/lib/monacoLoader';
 
@@ -41,6 +42,7 @@ export function CodeEditor({
   const cached = useEditorStore(s => s.cache[storageKey]);
   const setCached = useEditorStore(s => s.setValue);
   const [val, setVal] = useState(cached ?? value);
+  const [isEditorReady, setIsEditorReady] = useState(false);
 
   useEffect(() => {
     setVal(cached ?? value);
@@ -66,6 +68,7 @@ export function CodeEditor({
       monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
         validate: true,
         allowComments: true,
+        enableSchemaRequest: false,
         schemas: [
           {
             uri: 'inmemory://headers.schema.json',
@@ -80,12 +83,23 @@ export function CodeEditor({
       });
     }
 
+    const originalSetModelMarkers = monaco.editor.setModelMarkers;
+    monaco.editor.setModelMarkers = (model, owner, markers) => {
+      const errorMarkers = markers.filter(
+        marker => marker.severity === monaco.MarkerSeverity.Error
+      );
+      originalSetModelMarkers(model, owner, errorMarkers);
+    };
+
     setTimeout(
       () =>
         editor
           .getAction('editor.action.formatDocument')
           ?.run()
-          .catch(() => {}),
+          .catch(() => {})
+          .finally(() => {
+            setIsEditorReady(true);
+          }),
       0
     );
 
@@ -95,22 +109,40 @@ export function CodeEditor({
   };
 
   return (
-    <Monaco
-      height={height}
-      language={language}
-      value={val}
-      onChange={handleChange}
-      onMount={onMount}
-      options={{
-        minimap: { enabled: false },
-        fontSize: 13,
-        automaticLayout: true,
-        scrollBeyondLastLine: false,
-        renderWhitespace: 'selection',
-        wordWrap: 'on',
-        formatOnPaste: true,
-        formatOnType: true,
-      }}
-    />
+    <>
+      {!isEditorReady && (
+        <div className="absolute">
+          <Loading />
+        </div>
+      )}
+      <div
+        style={{ height }}
+        className={isEditorReady ? '' : 'opacity-5 bg-black'}
+      >
+        <Monaco
+          height={height}
+          language={language}
+          value={val}
+          onChange={handleChange}
+          onMount={onMount}
+          options={{
+            minimap: { enabled: false },
+            fontSize: 13,
+            automaticLayout: true,
+            scrollBeyondLastLine: false,
+            renderWhitespace: 'selection',
+            wordWrap: 'on',
+            formatOnPaste: true,
+            formatOnType: true,
+            quickSuggestions: false,
+            parameterHints: { enabled: false },
+            suggestOnTriggerCharacters: false,
+            acceptSuggestionOnEnter: 'off',
+            tabCompletion: 'off',
+            wordBasedSuggestions: 'off',
+          }}
+        />
+      </div>
+    </>
   );
 }

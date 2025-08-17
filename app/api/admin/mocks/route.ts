@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { bus } from '@/lib/events';
 
 export async function GET(req: NextRequest) {
   const env = req.nextUrl.searchParams.get('env');
@@ -65,7 +64,6 @@ export async function POST(req: NextRequest) {
       bodyTemplate: mock.bodyTemplate,
     },
   });
-  bus.publish({ type: 'mock.created', id: mock.id });
   return NextResponse.json(mock, {
     status: 201,
     headers: { ETag: `\"${mock.version}\"` },
