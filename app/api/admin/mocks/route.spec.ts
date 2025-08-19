@@ -55,14 +55,6 @@ describe('app/api/admin/mocks/route.ts', () => {
     return request as NextRequest;
   };
 
-  const createMockEnvironment = (id = 'env-1', name = 'dev') => ({
-    id,
-    name,
-    workspaceId: 'workspace-1',
-    createdAt: new Date('2023-01-01T00:00:00.000Z'),
-    updatedAt: new Date('2023-01-01T00:00:00.000Z'),
-  });
-
   const createMockCollection = (
     id = 'col-1',
     name = 'Test Collection',
@@ -79,7 +71,6 @@ describe('app/api/admin/mocks/route.ts', () => {
 
   const createMockRoute = (id = 'route-1') => ({
     id,
-    environmentId: 'env-1',
     collectionId: 'col-1',
     method: 'GET',
     path: '/hello',
@@ -111,7 +102,6 @@ describe('app/api/admin/mocks/route.ts', () => {
   describe('GET /api/admin/mocks', () => {
     describe('When env and collection parameters are provided', () => {
       it('Then should return mocks ordered by updatedAt desc', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoutes = [
           createMockRoute('route-1'),
@@ -122,21 +112,17 @@ describe('app/api/admin/mocks/route.ts', () => {
           'http://localhost:3000/api/admin/mocks?env=dev&collection=test-collection'
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.findMany.mockResolvedValue(mockRoutes);
 
         const response = await GET(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
         expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
           where: { slug: 'test-collection' },
         });
         expect(mockPrisma.mockRoute.findMany).toHaveBeenCalledWith({
-          where: { environmentId: 'env-1', collectionId: 'col-1' },
+          where: { collectionId: 'col-1' },
           orderBy: { updatedAt: 'desc' },
         });
         expect(response.status).toBe(200);
@@ -155,14 +141,12 @@ describe('app/api/admin/mocks/route.ts', () => {
       });
 
       it('Then should return empty array when no mocks exist', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const request = createMockRequest(
           'GET',
           'http://localhost:3000/api/admin/mocks?env=dev&collection=test-collection'
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.findMany.mockResolvedValue([]);
 
@@ -184,7 +168,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         const response = await GET(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).not.toHaveBeenCalled();
         expect(mockPrisma.collection.findUnique).not.toHaveBeenCalled();
         expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
         expect(response.status).toBe(400);
@@ -202,7 +185,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         const response = await GET(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).not.toHaveBeenCalled();
         expect(mockPrisma.collection.findUnique).not.toHaveBeenCalled();
         expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
         expect(response.status).toBe(400);
@@ -220,7 +202,6 @@ describe('app/api/admin/mocks/route.ts', () => {
         const response = await GET(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).not.toHaveBeenCalled();
         expect(mockPrisma.collection.findUnique).not.toHaveBeenCalled();
         expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
         expect(response.status).toBe(400);
@@ -228,80 +209,24 @@ describe('app/api/admin/mocks/route.ts', () => {
       });
     });
 
-    describe('When environment is not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const mockCollection = createMockCollection();
-        const request = createMockRequest(
-          'GET',
-          'http://localhost:3000/api/admin/mocks?env=nonexistent&collection=test-collection'
-        );
-
-        mockPrisma.environment.findFirst.mockResolvedValue(null);
-        mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
-
-        const response = await GET(request);
-        const jsonData = await response.json();
-
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'nonexistent' },
-        });
-        expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
-          where: { slug: 'test-collection' },
-        });
-        expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
-        expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
-      });
-    });
-
     describe('When collection is not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const mockEnvironment = createMockEnvironment();
+      it('Then should return 404 error with collection_not_found message', async () => {
         const request = createMockRequest(
           'GET',
           'http://localhost:3000/api/admin/mocks?env=dev&collection=nonexistent'
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(null);
 
         const response = await GET(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
         expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
           where: { slug: 'nonexistent' },
         });
         expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
-      });
-    });
-
-    describe('When both environment and collection are not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const request = createMockRequest(
-          'GET',
-          'http://localhost:3000/api/admin/mocks?env=nonexistent&collection=nonexistent'
-        );
-
-        mockPrisma.environment.findFirst.mockResolvedValue(null);
-        mockPrisma.collection.findUnique.mockResolvedValue(null);
-
-        const response = await GET(request);
-        const jsonData = await response.json();
-
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'nonexistent' },
-        });
-        expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
-          where: { slug: 'nonexistent' },
-        });
-        expect(mockPrisma.mockRoute.findMany).not.toHaveBeenCalled();
-        expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
+        expect(jsonData).toEqual({ error: 'collection_not_found' });
       });
     });
 
@@ -313,14 +238,11 @@ describe('app/api/admin/mocks/route.ts', () => {
           'http://localhost:3000/api/admin/mocks?env=dev&collection=test-collection'
         );
 
-        mockPrisma.environment.findFirst.mockRejectedValue(dbError);
+        mockPrisma.collection.findUnique.mockRejectedValue(dbError);
 
         await expect(GET(request)).rejects.toThrow(
           'Database connection failed'
         );
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
       });
     });
   });
@@ -328,7 +250,6 @@ describe('app/api/admin/mocks/route.ts', () => {
   describe('POST /api/admin/mocks', () => {
     describe('When data is valid', () => {
       it('Then should create mock route with initial rule and return 201', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const mockRule = createMockRule();
@@ -349,7 +270,6 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockResolvedValue(mockRule);
@@ -357,15 +277,11 @@ describe('app/api/admin/mocks/route.ts', () => {
         const response = await POST(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
         expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
           where: { slug: 'test-collection' },
         });
         expect(mockPrisma.mockRoute.create).toHaveBeenCalledWith({
           data: {
-            environmentId: 'env-1',
             collectionId: 'col-1',
             method: 'POST',
             path: '/api/test',
@@ -399,7 +315,6 @@ describe('app/api/admin/mocks/route.ts', () => {
       });
 
       it('Then should create mock route with default values when optional fields are missing', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const mockRule = createMockRule();
@@ -413,7 +328,6 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockResolvedValue(mockRule);
@@ -423,7 +337,6 @@ describe('app/api/admin/mocks/route.ts', () => {
 
         expect(mockPrisma.mockRoute.create).toHaveBeenCalledWith({
           data: {
-            environmentId: 'env-1',
             collectionId: 'col-1',
             method: 'GET',
             path: '/',
@@ -455,7 +368,6 @@ describe('app/api/admin/mocks/route.ts', () => {
       });
 
       it('Then should normalize method to uppercase', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const mockRule = createMockRule();
@@ -470,7 +382,6 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockResolvedValue(mockRule);
@@ -485,41 +396,8 @@ describe('app/api/admin/mocks/route.ts', () => {
       });
     });
 
-    describe('When environment is not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const mockCollection = createMockCollection();
-        const requestBody = {
-          envName: 'nonexistent',
-          collectionSlug: 'test-collection',
-        };
-        const request = createMockRequest(
-          'POST',
-          'http://localhost:3000/api/admin/mocks',
-          requestBody
-        );
-
-        mockPrisma.environment.findFirst.mockResolvedValue(null);
-        mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
-
-        const response = await POST(request);
-        const jsonData = await response.json();
-
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'nonexistent' },
-        });
-        expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
-          where: { slug: 'test-collection' },
-        });
-        expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
-        expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
-        expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
-      });
-    });
-
     describe('When collection is not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const mockEnvironment = createMockEnvironment();
+      it('Then should return 404 error with collection_not_found message', async () => {
         const requestBody = {
           envName: 'dev',
           collectionSlug: 'nonexistent',
@@ -530,59 +408,23 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(null);
 
         const response = await POST(request);
         const jsonData = await response.json();
 
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
         expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
           where: { slug: 'nonexistent' },
         });
         expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
         expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
         expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
-      });
-    });
-
-    describe('When both environment and collection are not found', () => {
-      it('Then should return 404 error with env_or_collection_not_found message', async () => {
-        const requestBody = {
-          envName: 'nonexistent',
-          collectionSlug: 'nonexistent',
-        };
-        const request = createMockRequest(
-          'POST',
-          'http://localhost:3000/api/admin/mocks',
-          requestBody
-        );
-
-        mockPrisma.environment.findFirst.mockResolvedValue(null);
-        mockPrisma.collection.findUnique.mockResolvedValue(null);
-
-        const response = await POST(request);
-        const jsonData = await response.json();
-
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'nonexistent' },
-        });
-        expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
-          where: { slug: 'nonexistent' },
-        });
-        expect(mockPrisma.mockRoute.create).not.toHaveBeenCalled();
-        expect(mockPrisma.mockRule.create).not.toHaveBeenCalled();
-        expect(response.status).toBe(404);
-        expect(jsonData).toEqual({ error: 'env_or_collection_not_found' });
+        expect(jsonData).toEqual({ error: 'collection_not_found' });
       });
     });
 
     describe('When database throws an error during mock creation', () => {
       it('Then should propagate the error', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const dbError = new Error('Database connection failed');
         const requestBody = {
@@ -595,16 +437,12 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockRejectedValue(dbError);
 
         await expect(POST(request)).rejects.toThrow(
           'Database connection failed'
         );
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev' },
-        });
         expect(mockPrisma.collection.findUnique).toHaveBeenCalledWith({
           where: { slug: 'test-collection' },
         });
@@ -614,7 +452,6 @@ describe('app/api/admin/mocks/route.ts', () => {
 
     describe('When database throws an error during rule creation', () => {
       it('Then should propagate the error', async () => {
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const dbError = new Error('Rule creation failed');
@@ -628,7 +465,6 @@ describe('app/api/admin/mocks/route.ts', () => {
           requestBody
         );
 
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
         mockPrisma.collection.findUnique.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockRejectedValue(dbError);

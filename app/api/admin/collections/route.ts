@@ -28,12 +28,8 @@ export async function POST(req: NextRequest) {
   const col = await prisma.collection.create({
     data: { name, slug, imageUrl, workspaceId: ws!.id },
   });
-  const dev = await prisma.environment.findFirst({
-    where: { name: 'dev', workspaceId: ws!.id },
-  });
   const mock = await prisma.mockRoute.create({
     data: {
-      environmentId: dev?.id!,
       collectionId: col.id,
       method: 'GET',
       path: '/hello',

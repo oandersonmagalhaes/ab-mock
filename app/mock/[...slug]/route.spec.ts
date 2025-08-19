@@ -91,14 +91,6 @@ describe('app/mock/[...slug]/route.ts', () => {
 
   const mockParams = { params: { slug: ['collection1', 'users', '123'] } };
 
-  const createMockEnvironment = (id = 'env-1', name = 'dev') => ({
-    id,
-    name,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    workspaceId: 'workspace-1',
-  });
-
   const createMockCollection = (id = 'col-1', slug = 'collection1') => ({
     id,
     name: slug,
@@ -120,7 +112,6 @@ describe('app/mock/[...slug]/route.ts', () => {
     enabled: true,
     createdAt: new Date(),
     updatedAt: new Date(),
-    environmentId: 'env-1',
     collectionId: 'col-1',
     version: 1,
     ...overrides,
@@ -142,89 +133,20 @@ describe('app/mock/[...slug]/route.ts', () => {
     ...overrides,
   });
 
-  describe('When environment parameter is provided', () => {
-    it('Then should use env from query parameter', async () => {
-      const request = createMockRequest(
-        'GET',
-        'http://localhost:3000/mock/collection1/users/123?env=staging'
-      );
-
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment('env-1', 'staging')
-      );
-      mockPrisma.collection.findUnique.mockResolvedValue(
-        createMockCollection()
-      );
-      mockPrisma.mockRoute.findMany.mockResolvedValue([]);
-
-      await GET(request, mockParams);
-
-      expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-        where: { name: 'staging' },
-        select: { id: true },
-      });
-    });
-
-    it('Then should use env from x-mock-env header when query param is missing', async () => {
-      const request = createMockRequest(
-        'GET',
-        'http://localhost:3000/mock/collection1/users/123',
-        { 'x-mock-env': 'production' }
-      );
-
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment('env-1', 'production')
-      );
-      mockPrisma.collection.findUnique.mockResolvedValue(
-        createMockCollection()
-      );
-      mockPrisma.mockRoute.findMany.mockResolvedValue([]);
-
-      await GET(request, mockParams);
-
-      expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-        where: { name: 'production' },
-        select: { id: true },
-      });
-    });
-
-    it("Then should default to 'dev' when no env is specified", async () => {
-      const request = createMockRequest(
-        'GET',
-        'http://localhost:3000/mock/collection1/users/123'
-      );
-
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
-      mockPrisma.collection.findUnique.mockResolvedValue(
-        createMockCollection()
-      );
-      mockPrisma.mockRoute.findMany.mockResolvedValue([]);
-
-      await GET(request, mockParams);
-
-      expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-        where: { name: 'dev' },
-        select: { id: true },
-      });
-    });
-  });
-
-  describe('When environment is not found', () => {
+  describe('When collection is not found', () => {
     it('Then should return 404 error', async () => {
       const request = createMockRequest(
         'GET',
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(null);
+      mockPrisma.collection.findUnique.mockResolvedValue(null);
 
       const response = await GET(request, mockParams);
       const data = await response.json();
 
       expect(response.status).toBe(404);
-      expect(data).toEqual({ error: 'env not found' });
+      expect(data).toEqual({ error: 'env_or_collection_not_found' });
     });
   });
 
@@ -232,11 +154,6 @@ describe('app/mock/[...slug]/route.ts', () => {
     it('Then should return 400 error', async () => {
       const request = createMockRequest('GET', 'http://localhost:3000/mock');
       const emptyParams = { params: { slug: [] } };
-
-      // Mock environment to ensure it's found so we get to the collection check
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
 
       const response = await GET(request, emptyParams);
       const data = await response.json();
@@ -253,9 +170,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/nonexistent/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(null);
 
       const response = await GET(request, mockParams);
@@ -273,9 +187,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -297,9 +208,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       );
       const mockRoute = createMockRoute();
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -325,9 +233,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -354,9 +259,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       const mockRoute = createMockRoute();
       const mockRule = createMockRule();
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -387,9 +289,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       const mockRoute = createMockRoute();
       const mockRule = createMockRule();
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -417,9 +316,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       const mockRoute = createMockRoute();
       const mockRule = createMockRule();
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -450,9 +346,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       );
       const mockRoute = createMockRoute({ method: 'POST', status: 201 });
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -467,7 +360,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       expect(response.status).toBe(201);
       expect(mockPrisma.mockRoute.findMany).toHaveBeenCalledWith({
         where: {
-          environmentId: 'env-1',
           collectionId: 'col-1',
           method: 'POST',
           enabled: true,
@@ -491,9 +383,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -508,7 +397,6 @@ describe('app/mock/[...slug]/route.ts', () => {
       expect(response.status).toBe(201);
       expect(mockPrisma.mockRoute.findMany).toHaveBeenCalledWith({
         where: {
-          environmentId: 'env-1',
           collectionId: 'col-1',
           method,
           enabled: true,
@@ -533,9 +421,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         bodyTemplate: '{"received": "{{body.name}}"}',
       });
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -571,9 +456,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         bodyTemplate: '{"received": "{{body.name}}"}',
       });
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -609,9 +491,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         bodyTemplate: '{"received": "{{body}}"}',
       });
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -643,9 +522,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );
@@ -685,9 +561,6 @@ describe('app/mock/[...slug]/route.ts', () => {
         'http://localhost:3000/mock/collection1/users/123'
       );
 
-      mockPrisma.environment.findFirst.mockResolvedValue(
-        createMockEnvironment()
-      );
       mockPrisma.collection.findUnique.mockResolvedValue(
         createMockCollection()
       );

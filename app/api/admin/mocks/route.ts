@@ -10,18 +10,17 @@ export async function GET(req: NextRequest) {
       { status: 400 }
     );
 
-  const [envRow, col] = await Promise.all([
-    prisma.environment.findFirst({ where: { name: env } }),
+  const [col] = await Promise.all([
     prisma.collection.findUnique({ where: { slug: collection } }),
   ]);
-  if (!envRow || !col)
+  if (!col)
     return NextResponse.json(
-      { error: 'env_or_collection_not_found' },
+      { error: 'collection_not_found' },
       { status: 404 }
     );
 
   const mocks = await prisma.mockRoute.findMany({
-    where: { environmentId: envRow.id, collectionId: col.id },
+    where: { collectionId: col.id },
     orderBy: { updatedAt: 'desc' },
   });
   return NextResponse.json(mocks);
@@ -29,20 +28,18 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const data = await req.json();
-  const [env, col] = await Promise.all([
-    prisma.environment.findFirst({ where: { name: data.envName } }),
+  const [collection] = await Promise.all([
     prisma.collection.findUnique({ where: { slug: data.collectionSlug } }),
   ]);
-  if (!env || !col)
+  if (!collection)
     return NextResponse.json(
-      { error: 'env_or_collection_not_found' },
+      { error: 'collection_not_found' },
       { status: 404 }
     );
 
   const mock = await prisma.mockRoute.create({
     data: {
-      environmentId: env.id,
-      collectionId: col.id,
+      collectionId: collection.id,
       method: (data.method || 'GET').toUpperCase(),
       path: data.path || '/', // path RELATIVO (ex.: /hello)
       status: data.status ?? 200,

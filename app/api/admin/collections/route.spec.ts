@@ -86,17 +86,8 @@ describe('app/api/admin/collections/route.ts', () => {
     updatedAt: new Date('2023-01-01T00:00:00.000Z'),
   });
 
-  const createMockEnvironment = () => ({
-    id: 'env-1',
-    name: 'dev',
-    workspaceId: 'workspace-1',
-    createdAt: new Date('2023-01-01T00:00:00.000Z'),
-    updatedAt: new Date('2023-01-01T00:00:00.000Z'),
-  });
-
   const createMockRoute = () => ({
     id: 'route-1',
-    environmentId: 'env-1',
     collectionId: 'col-1',
     method: 'GET',
     path: '/hello',
@@ -216,7 +207,6 @@ describe('app/api/admin/collections/route.ts', () => {
       it('Then should create collection with initial mock route and rule', async () => {
         const mockSession = createMockSession();
         const mockWorkspace = createMockWorkspace();
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const mockRule = createMockRule();
@@ -233,7 +223,7 @@ describe('app/api/admin/collections/route.ts', () => {
 
         mockAuth.mockResolvedValue(mockSession);
         mockPrisma.workspace.findFirst.mockResolvedValue(mockWorkspace);
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
+
         mockPrisma.collection.create.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockResolvedValue(mockRule);
@@ -251,12 +241,9 @@ describe('app/api/admin/collections/route.ts', () => {
             workspaceId: 'workspace-1',
           },
         });
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledWith({
-          where: { name: 'dev', workspaceId: 'workspace-1' },
-        });
+
         expect(mockPrisma.mockRoute.create).toHaveBeenCalledWith({
           data: {
-            environmentId: 'env-1',
             collectionId: 'col-1',
             method: 'GET',
             path: '/hello',
@@ -290,7 +277,6 @@ describe('app/api/admin/collections/route.ts', () => {
       it('Then should create collection without imageUrl when not provided', async () => {
         const mockSession = createMockSession();
         const mockWorkspace = createMockWorkspace();
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const mockRoute = createMockRoute();
         const mockRule = createMockRule();
@@ -306,7 +292,7 @@ describe('app/api/admin/collections/route.ts', () => {
 
         mockAuth.mockResolvedValue(mockSession);
         mockPrisma.workspace.findFirst.mockResolvedValue(mockWorkspace);
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
+
         mockPrisma.collection.create.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockResolvedValue(mockRoute);
         mockPrisma.mockRule.create.mockResolvedValue(mockRule);
@@ -536,15 +522,12 @@ describe('app/api/admin/collections/route.ts', () => {
         mockAuth.mockResolvedValue(mockSession);
         mockPrisma.workspace.findFirst.mockResolvedValue(mockWorkspace);
         mockPrisma.collection.create.mockResolvedValue(mockCollection);
-        mockPrisma.environment.findFirst.mockResolvedValue(null);
-        // Mock the mockRoute.create to fail when receiving undefined environmentId
         mockPrisma.mockRoute.create.mockRejectedValue(
-          new Error('environmentId cannot be null')
+          new Error('Mock route creation failed')
         );
 
         await expect(POST(request)).rejects.toThrow();
         expect(mockPrisma.collection.create).toHaveBeenCalledTimes(1);
-        expect(mockPrisma.environment.findFirst).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -552,7 +535,6 @@ describe('app/api/admin/collections/route.ts', () => {
       it('Then should propagate the error', async () => {
         const mockSession = createMockSession();
         const mockWorkspace = createMockWorkspace();
-        const mockEnvironment = createMockEnvironment();
         const mockCollection = createMockCollection();
         const requestBody = {
           name: 'Test Collection',
@@ -567,7 +549,7 @@ describe('app/api/admin/collections/route.ts', () => {
 
         mockAuth.mockResolvedValue(mockSession);
         mockPrisma.workspace.findFirst.mockResolvedValue(mockWorkspace);
-        mockPrisma.environment.findFirst.mockResolvedValue(mockEnvironment);
+
         mockPrisma.collection.create.mockResolvedValue(mockCollection);
         mockPrisma.mockRoute.create.mockRejectedValue(dbError);
 

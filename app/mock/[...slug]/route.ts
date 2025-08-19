@@ -6,27 +6,11 @@ import { matchWhen } from '@/lib/conditions';
 
 export const dynamic = 'force-dynamic';
 
-async function getEnvName(req: NextRequest) {
-  return (
-    req.nextUrl.searchParams.get('env') ||
-    req.headers.get('x-mock-env') ||
-    'dev'
-  );
-}
-
 async function ALL(
   req: NextRequest,
   { params }: { params: { slug: string[] } }
 ) {
-  const envName = await getEnvName(req);
   const method = req.method.toUpperCase();
-
-  const env = await prisma.environment.findFirst({
-    where: { name: envName },
-    select: { id: true },
-  });
-  if (!env)
-    return NextResponse.json({ error: 'env not found' }, { status: 404 });
 
   const parts = params.slug || [];
   if (parts.length === 0) {
@@ -39,7 +23,7 @@ async function ALL(
     where: { slug: collectionSlug },
     select: { id: true },
   });
-  if (!env || !col)
+  if (!col)
     return NextResponse.json(
       { error: 'env_or_collection_not_found' },
       { status: 404 }
@@ -47,7 +31,6 @@ async function ALL(
 
   const candidates = await prisma.mockRoute.findMany({
     where: {
-      environmentId: env.id,
       collectionId: col.id,
       method,
       enabled: true,

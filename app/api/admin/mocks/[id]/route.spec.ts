@@ -53,7 +53,6 @@ describe('app/api/admin/mocks/[id]/route.ts', () => {
 
   const createMockRoute = (id = 'mock-id', version = 1) => ({
     id,
-    environmentId: 'env-1',
     collectionId: 'col-1',
     method: 'GET',
     path: '/hello',
