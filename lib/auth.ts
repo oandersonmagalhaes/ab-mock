@@ -45,24 +45,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       const existingUser = await prisma.user.findUnique({
         where: { email: user.email },
-        include: { workspaces: true },
       });
 
-      if (!existingUser || existingUser.workspaces.length === 0) {
-        const defaultWorkspace = await prisma.workspace.findFirst();
-        if (defaultWorkspace && user.id) {
-          await prisma.workspaceMember
-            .create({
-              data: {
-                userId: user.id,
-                workspaceId: defaultWorkspace.id,
-                role: existingUser ? 'member' : 'owner',
-              },
-            })
-            .catch((err: any) => {
-              console.error('Failed to create workspace member:', err);
-            });
-        }
+      if (!existingUser) {
+        await prisma.user.create({
+          data: {
+            email: user.email,
+            name: user.name,
+            image: user.image,
+          },
+        });
       }
 
       return true;
