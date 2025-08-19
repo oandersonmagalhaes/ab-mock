@@ -3,7 +3,7 @@ import Loading from './Loading';
 export function CollectionCardLoading() {
   return (
     <div className="relative w-full">
-      <div className="relative w-[200px] h-[220px] group">
+      <div className="relative ml-4 w-[200px] h-[220px] group">
         <div
           className="
         absolute left-[-10px] group-hover:left-[20px] group-hover:bottom-[20px] bottom-[-10px] w-[120px] h-[120px] rounded-full
