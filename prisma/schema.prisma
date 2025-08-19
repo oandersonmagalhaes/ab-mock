@@ -18,10 +18,14 @@ datasource db {
 model Workspace {
   id          String            @id @default(cuid())
   name        String
+  ownerId     String?
+  isPublic    Boolean           @default(true)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
+  owner       User?             @relation("WorkspaceOwner", fields: [ownerId], references: [id])
   collections Collection[]
-  members     WorkspaceMember[]
+  participants User[]           @relation("WorkspaceParticipants")
+  readers     User[]           @relation("WorkspaceReaders")
 }
 
 model Collection {
@@ -77,11 +81,14 @@ model User {
   emailVerified DateTime?
   name          String?
   image         String?
+  group         String            @default("member")
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   accounts      Account[]
   sessions      Session[]
-  workspaces    WorkspaceMember[]
+  ownedWorkspaces Workspace[]     @relation("WorkspaceOwner")
+  participatingWorkspaces Workspace[] @relation("WorkspaceParticipants")
+  readingWorkspaces Workspace[]   @relation("WorkspaceReaders")
 }
 
 model Account {
@@ -116,18 +123,4 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
-}
-
-model WorkspaceMember {
-  id          String    @id @default(cuid())
-  userId      String
-  workspaceId String
-  role        String    @default("member")
-  createdAt   DateTime  @default(now())
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, workspaceId])
-  @@index([workspaceId])
-  @@index([userId])
 }
