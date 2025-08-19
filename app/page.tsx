@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Loading from '@/components/Loading';
 import CollectionCard from '@/components/CollectionCard';
+import { CollectionCardLoading } from '@/components/CollectionCardLoading';
 
 type Collection = {
   id: string;
@@ -74,15 +74,21 @@ export default function Home() {
           </button>
         </div>
       </header>
-      {isLoading ? (
-        <Loading />
-      ) : (
-        <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {list.map(c => (
-            <CollectionCard key={c.id} c={c} />
-          ))}
-        </section>
-      )}
+      <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {isLoading ? (
+          <>
+            {[...Array(4)].map((_, i) => (
+              <CollectionCardLoading key={i} />
+            ))}
+          </>
+        ) : (
+          <>
+            {list.map(collection => (
+              <CollectionCard key={collection.id} collection={collection} />
+            ))}
+          </>
+        )}
+      </section>
     </main>
   );
 }
