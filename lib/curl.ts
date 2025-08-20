@@ -14,10 +14,8 @@ export type CurlHttpMethod =
   | 'TRACE'
   | 'CONNECT';
 
-export type CurlEnv = 'dev' | 'hml' | 'prd';
 export function buildCurlExamples(opts: {
   baseUrl?: string;
-  env?: CurlEnv;
   collectionSlug: string;
   method: CurlHttpMethod;
   path: string;

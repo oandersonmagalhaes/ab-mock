@@ -137,7 +137,7 @@ describe('CollectionPage', () => {
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/admin/mocks?env=dev&collection=test-collection',
+        '/api/admin/mocks?collection=test-collection',
         { cache: 'no-store' }
       );
     });
@@ -239,7 +239,6 @@ describe('CollectionPage', () => {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          envName: 'dev',
           collectionSlug: 'test-collection',
           method: 'GET',
           path: '/hello',
