@@ -2,24 +2,23 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  const ws =
-    (await prisma.workspace.findFirst()) ??
-    (await prisma.workspace.create({ data: { name: 'Default' } }));
-  const envNames = ['dev', 'staging', 'prod'];
-  for (const name of envNames) {
-    const exists = await prisma.environment.findFirst({
-      where: { name, workspaceId: ws.id },
-    });
-    if (!exists) {
-      await prisma.environment.create({ data: { name, workspaceId: ws.id } });
-    }
-  }
-
-  await prisma.collection.upsert({
-    where: { slug: 'default' },
-    update: {},
-    create: { name: 'Default', slug: 'default', workspaceId: ws.id },
+  const firstUser = await prisma.user.findFirst({
+    orderBy: { createdAt: 'asc' },
   });
+  if (firstUser) {
+    await prisma.user.update({
+      where: { id: firstUser.id },
+      data: { group: 'admin' },
+    });
+  } else {
+    console.log('No users found to make admin');
+  }
+  const hasCollections = (await prisma.collection.count()) > 0;
+  if (!hasCollections) {
+    await prisma.collection.create({
+      data: { name: 'Default', slug: 'default', ownerId: firstUser?.id },
+    });
+  }
   console.log('Seed complete');
 }
 

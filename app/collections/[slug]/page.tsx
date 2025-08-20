@@ -21,7 +21,6 @@ type Mock = {
 export default function CollectionPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
-  const [env] = useState('dev');
   const [isLoading, setIsLoading] = useState(true);
 
   const [list, setList] = useState<Mock[]>([]);
@@ -29,10 +28,9 @@ export default function CollectionPage() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(
-        `/api/admin/mocks?env=${env}&collection=${slug}`,
-        { cache: 'no-store' }
-      );
+      const res = await fetch(`/api/admin/mocks?collection=${slug}`, {
+        cache: 'no-store',
+      });
       const data = await res.json();
       const mocksList = Array.isArray(data) ? data : [];
       setList(mocksList);
@@ -48,7 +46,7 @@ export default function CollectionPage() {
       setSel(null);
       setIsLoading(false);
     }
-  }, [env, slug]);
+  }, [slug]);
 
   useEffect(() => {
     load();
@@ -80,7 +78,6 @@ export default function CollectionPage() {
                     method: 'POST',
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({
-                      envName: env,
                       collectionSlug: slug,
                       method: 'GET',
                       path: '/hello',
@@ -133,7 +130,6 @@ export default function CollectionPage() {
         <section className="md:col-span-2">
           {sel ? (
             <MockEditor
-              env={env}
               mock={sel}
               collectionSlug={slug}
               onSaved={load}

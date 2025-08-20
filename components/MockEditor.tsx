@@ -5,13 +5,11 @@ import { RuleEditor } from './RuleEditor';
 import Loading from './Loading';
 
 export function MockEditor({
-  env,
   collectionSlug,
   mock,
   onSaved,
   onDeleted,
 }: {
-  env: string;
   collectionSlug: string;
   mock: any;
   onSaved: () => void;
@@ -81,7 +79,6 @@ export function MockEditor({
 
   useEffect(() => {
     setIsLoading(true);
-    console.log('Loading mock details...');
     loadDetails().finally(() => setIsLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mock?.id]);
@@ -262,7 +259,6 @@ export function MockEditor({
 
                   <RuleEditor
                     rule={r}
-                    env={env}
                     collectionSlug={collectionSlug}
                     routeMethod={form.method}
                     routePath={form.path}
@@ -279,7 +275,6 @@ export function MockEditor({
                         body: JSON.stringify(nr),
                       });
                       if (!res.ok) alert('Falha ao salvar a regra');
-                      console.log('Rule updated:', nr);
                       await loadDetails();
                       onSaved();
                     }}

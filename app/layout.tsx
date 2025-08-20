@@ -34,12 +34,14 @@ export default async function RootLayout({
               <>
                 <header className="fixed z-50 w-screen border-b border-zinc-800 bg-zinc-800/50 backdrop-blur">
                   <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between text-zinc-100">
-                    <div className="flex flex-row items-center">
-                      <img src="/logo.png" alt="AB" className="h-10" />
-                      <h1 className="text-lg font-semibold text-emerald-300">
-                        Mock
-                      </h1>
-                    </div>
+                    <a href="/">
+                      <div className="flex flex-row items-center">
+                        <img src="/logo.png" alt="AB" className="h-10" />
+                        <h1 className="text-lg font-semibold text-emerald-300">
+                          Mock
+                        </h1>
+                      </div>
+                    </a>
                     <UserMenu session={session} />
                   </div>
                 </header>

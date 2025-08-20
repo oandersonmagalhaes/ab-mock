@@ -42,20 +42,11 @@ jest.mock('@auth/prisma-adapter', () => ({
 
 const mockPrismaUser = {
   findUnique: jest.fn() as jest.MockedFunction<any>,
-};
-
-const mockPrismaWorkspace = {
-  findFirst: jest.fn() as jest.MockedFunction<any>,
-};
-
-const mockPrismaWorkspaceMember = {
   create: jest.fn() as jest.MockedFunction<any>,
 };
 
 const mockPrisma = {
   user: mockPrismaUser,
-  workspace: mockPrismaWorkspace,
-  workspaceMember: mockPrismaWorkspaceMember,
 };
 
 jest.mock('@/lib/db', () => ({
@@ -246,14 +237,13 @@ describe('lib/auth.ts', () => {
       });
     });
 
-    describe('When user exists and has workspaces', () => {
-      it('Then should return true without creating workspace membership', async () => {
+    describe('When user exists', () => {
+      it('Then should return true without creating new user', async () => {
         jest.resetModules();
 
         const mockExistingUser = {
           id: 'user-123',
           email: 'test@example.com',
-          workspaces: [{ id: 'workspace-1' }],
         };
 
         mockPrisma.user.findUnique.mockResolvedValue(mockExistingUser);
@@ -271,172 +261,44 @@ describe('lib/auth.ts', () => {
         expect(result).toBe(true);
         expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
           where: { email: 'test@example.com' },
-          include: { workspaces: true },
         });
-        expect(mockPrisma.workspaceMember.create).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('When user exists but has no workspaces', () => {
-      it('Then should add user as member to default workspace', async () => {
-        jest.resetModules();
-
-        const mockExistingUser = {
-          id: 'user-123',
-          email: 'test@example.com',
-          workspaces: [],
-        };
-
-        const mockDefaultWorkspace = {
-          id: 'default-workspace-1',
-          name: 'Default Workspace',
-        };
-
-        mockPrisma.user.findUnique.mockResolvedValue(mockExistingUser);
-        mockPrisma.workspace.findFirst.mockResolvedValue(mockDefaultWorkspace);
-        mockPrisma.workspaceMember.create.mockResolvedValue({});
-
-        await import('@/lib/auth');
-        const signInCallback = capturedConfig.callbacks.signIn;
-
-        const user: User = {
-          id: 'user-123',
-          email: 'test@example.com',
-        };
-
-        const result = await signInCallback({ user });
-
-        expect(result).toBe(true);
-        expect(mockPrisma.workspaceMember.create).toHaveBeenCalledWith({
-          data: {
-            userId: 'user-123',
-            workspaceId: 'default-workspace-1',
-            role: 'member',
-          },
-        });
+        expect(mockPrisma.user.create).not.toHaveBeenCalled();
       });
     });
 
     describe('When user does not exist', () => {
-      it('Then should add user as owner to default workspace', async () => {
+      it('Then should create new user and return true', async () => {
         jest.resetModules();
 
         mockPrisma.user.findUnique.mockResolvedValue(null);
-
-        const mockDefaultWorkspace = {
-          id: 'default-workspace-1',
-          name: 'Default Workspace',
-        };
-
-        mockPrisma.workspace.findFirst.mockResolvedValue(mockDefaultWorkspace);
-        mockPrisma.workspaceMember.create.mockResolvedValue({});
+        mockPrisma.user.create.mockResolvedValue({
+          id: 'new-user-123',
+          email: 'newuser@example.com',
+          name: 'New User',
+        });
 
         await import('@/lib/auth');
         const signInCallback = capturedConfig.callbacks.signIn;
 
         const user: User = {
-          id: 'user-123',
+          id: 'new-user-123',
           email: 'newuser@example.com',
+          name: 'New User',
         };
 
         const result = await signInCallback({ user });
 
         expect(result).toBe(true);
-        expect(mockPrisma.workspaceMember.create).toHaveBeenCalledWith({
+        expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
+          where: { email: 'newuser@example.com' },
+        });
+        expect(mockPrisma.user.create).toHaveBeenCalledWith({
           data: {
-            userId: 'user-123',
-            workspaceId: 'default-workspace-1',
-            role: 'owner',
+            email: 'newuser@example.com',
+            name: 'New User',
+            image: undefined,
           },
         });
-      });
-    });
-
-    describe('When default workspace does not exist', () => {
-      it('Then should return true without creating workspace membership', async () => {
-        jest.resetModules();
-
-        mockPrisma.user.findUnique.mockResolvedValue(null);
-        mockPrisma.workspace.findFirst.mockResolvedValue(null);
-
-        await import('@/lib/auth');
-        const signInCallback = capturedConfig.callbacks.signIn;
-
-        const user: User = {
-          id: 'user-123',
-          email: 'newuser@example.com',
-        };
-
-        const result = await signInCallback({ user });
-
-        expect(result).toBe(true);
-        expect(mockPrisma.workspaceMember.create).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('When user has no id', () => {
-      it('Then should return true without creating workspace membership', async () => {
-        jest.resetModules();
-
-        const mockDefaultWorkspace = {
-          id: 'default-workspace-1',
-          name: 'Default Workspace',
-        };
-
-        mockPrisma.user.findUnique.mockResolvedValue(null);
-        mockPrisma.workspace.findFirst.mockResolvedValue(mockDefaultWorkspace);
-
-        await import('@/lib/auth');
-        const signInCallback = capturedConfig.callbacks.signIn;
-
-        const user: User = {
-          email: 'newuser@example.com',
-        };
-
-        const result = await signInCallback({ user });
-
-        expect(result).toBe(true);
-        expect(mockPrisma.workspaceMember.create).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('When workspace member creation fails', () => {
-      it('Then should catch error and continue', async () => {
-        jest.resetModules();
-
-        const consoleErrorSpy = jest
-          .spyOn(console, 'error')
-          .mockImplementation(() => {});
-
-        mockPrisma.user.findUnique.mockResolvedValue(null);
-
-        const mockDefaultWorkspace = {
-          id: 'default-workspace-1',
-          name: 'Default Workspace',
-        };
-
-        mockPrisma.workspace.findFirst.mockResolvedValue(mockDefaultWorkspace);
-        mockPrisma.workspaceMember.create.mockRejectedValue(
-          new Error('Database error')
-        );
-
-        await import('@/lib/auth');
-        const signInCallback = capturedConfig.callbacks.signIn;
-
-        const user: User = {
-          id: 'user-123',
-          email: 'newuser@example.com',
-        };
-
-        const result = await signInCallback({ user });
-
-        expect(result).toBe(true);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          'Failed to create workspace member:',
-          expect.any(Error)
-        );
-
-        consoleErrorSpy.mockRestore();
       });
     });
   });

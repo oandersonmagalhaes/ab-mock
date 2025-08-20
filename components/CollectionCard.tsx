@@ -1,41 +1,49 @@
 import Link from 'next/link';
 
 export default function CollectionCard({
-  c,
+  children,
+  href,
+  onClick,
 }: {
-  c: { name: string; slug: string; imageUrl?: string | null };
+  children: React.ReactNode;
+  href?: string;
+  onClick?: () => void;
 }) {
   return (
-    <Link href={`/collections/${c.slug}`} className="honeycomb-item">
-      <div className="honeycomb-hexagon group cursor-pointer">
-        <div className="honeycomb-content">
+    <Link href={`${href || '#'}`} className="flex" onClick={onClick}>
+      <div className="relative w-full">
+        <div className="relative ml-4 w-[200px] h-[220px] group">
           <div
-            className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 
-          to-emerald-600/10 backdrop-blur-md transition-all 
-          duration-500 group-hover:border-emerald-400/60 
-          group-hover:from-emerald-400/30 group-hover:to-emerald-700/20"
-          ></div>
-          <div className="relative z-10 h-full flex flex-col items-center justify-center p-6 text-center">
-            {c.imageUrl ? (
-              <div className="mb-4 relative">
-                <img
-                  src={c.imageUrl}
-                  alt={c.name}
-                  className="w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-400/50 
-                  group-hover:border-emerald-400 transition-all duration-300 group-hover:scale-110 object-cover"
-                />
-              </div>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-4xl">
-                📦
-              </div>
-            )}
+            className="
+        absolute left-[-10px] group-hover:left-[20px] group-hover:bottom-[20px] bottom-[-10px] w-[120px] h-[120px] rounded-full
+        bg-gradient-to-r from-emerald-800 to-emerald-900 opacity-30 blur-[5px]
+        transition-all duration-500 will-change-transform
+        group-hover:from-emerald-600 group-hover:to-emerald-700
+        motion-safe:group-hover:animate-drift1
+      "
+          />
+          <div
+            className="
+        absolute right-[-10px] group-hover:right-[20px] top-[-10px] w-[150px] h-[150px] rounded-full
+        bg-gradient-to-r from-emerald-800 to-emerald-900 opacity-30 blur-[5px] group-hover:blur-[10px]
+        transition-all duration-500 will-change-transform
+        group-hover:from-emerald-600 group-hover:to-emerald-700
+        motion-safe:group-hover:animate-drift2
+      "
+          />
 
-            <div className="text-center">
-              <div className="font-medium">{c.name}</div>
-              <div className="text-xs text-zinc-400">/{c.slug}</div>
-            </div>
+          <div
+            className="
+        relative z-10 h-full rounded-2xl border border-white/15
+        bg-white/5 backdrop-blur-xl ring-1 ring-white/5 p-6
+        shadow-[0_10px_40px_rgba(0,0,0,.35)]
+        transform transition-transform duration-300 ease-out will-change-transform
+        group-hover:scale-[1.05]
+      "
+          >
+            {children}
           </div>
+          <div className="absolute top-0 left-0 w-full h-full rounded-2xl bg-gradient-to-b from-emerald-900/50 to-transparent" />
         </div>
       </div>
     </Link>

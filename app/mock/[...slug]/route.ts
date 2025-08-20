@@ -6,40 +6,25 @@ import { matchWhen } from '@/lib/conditions';
 
 export const dynamic = 'force-dynamic';
 
-async function getEnvName(req: NextRequest) {
-  return (
-    req.nextUrl.searchParams.get('env') ||
-    req.headers.get('x-mock-env') ||
-    'dev'
-  );
-}
-
 async function ALL(
   req: NextRequest,
-  { params }: { params: { slug: string[] } }
+  { params }: { params: Promise<{ slug: string[] }> }
 ) {
-  const envName = await getEnvName(req);
   const method = req.method.toUpperCase();
 
-  const env = await prisma.environment.findFirst({
-    where: { name: envName },
-    select: { id: true },
-  });
-  if (!env)
-    return NextResponse.json({ error: 'env not found' }, { status: 404 });
-
-  const parts = params.slug || [];
+  const { slug } = await params;
+  const parts = slug || [];
   if (parts.length === 0) {
     return NextResponse.json({ error: 'collection_required' }, { status: 400 });
   }
   const collectionSlug = parts[0];
   const pathname = '/' + parts.slice(1).join('/');
 
-  const col = await prisma.collection.findUnique({
+  const col = await prisma.collection.findFirst({
     where: { slug: collectionSlug },
     select: { id: true },
   });
-  if (!env || !col)
+  if (!col)
     return NextResponse.json(
       { error: 'env_or_collection_not_found' },
       { status: 404 }
@@ -47,7 +32,6 @@ async function ALL(
 
   const candidates = await prisma.mockRoute.findMany({
     where: {
-      environmentId: env.id,
       collectionId: col.id,
       method,
       enabled: true,
@@ -135,5 +119,3 @@ export const PATCH = ALL;
 export const DELETE = ALL;
 export const OPTIONS = ALL;
 export const HEAD = ALL;
-export const TRACE = ALL;
-export const CONNECT = ALL;
