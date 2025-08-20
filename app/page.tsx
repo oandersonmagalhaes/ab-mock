@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import CollectionCard from '@/components/CollectionCard';
 import Dialog from '@/components/Dialog';
 import Loading from '@/components/Loading';
+import { FiLock } from 'react-icons/fi';
 
 type Collection = {
   id: string;
   name: string;
   slug: string;
   imageUrl?: string | null;
+  isPrivate: boolean;
 };
 
 export default function Home() {
@@ -134,6 +136,7 @@ export default function Home() {
                 href={`/collections/${collection.slug}`}
               >
                 <>
+                  {console.log(collection)}
                   <div className="flex flex-col items-center justify-center pt-6">
                     {collection.imageUrl ? (
                       <div className="mb-4 relative">
@@ -160,6 +163,9 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
+                  <span className="absolute right-4 top-4 text-xs text-zinc-100/50">
+                    {collection.isPrivate ? <FiLock /> : 'Public'}
+                  </span>
                 </>
               </CollectionCard>
             ))}

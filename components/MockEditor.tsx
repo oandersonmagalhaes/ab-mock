@@ -81,7 +81,6 @@ export function MockEditor({
 
   useEffect(() => {
     setIsLoading(true);
-    console.log('Loading mock details...');
     loadDetails().finally(() => setIsLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mock?.id]);
@@ -279,7 +278,6 @@ export function MockEditor({
                         body: JSON.stringify(nr),
                       });
                       if (!res.ok) alert('Falha ao salvar a regra');
-                      console.log('Rule updated:', nr);
                       await loadDetails();
                       onSaved();
                     }}

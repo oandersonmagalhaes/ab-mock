@@ -15,29 +15,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Workspace {
-  id          String            @id @default(cuid())
-  name        String
-  ownerId     String?
-  isPublic    Boolean           @default(true)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  owner       User?             @relation("WorkspaceOwner", fields: [ownerId], references: [id])
-  collections Collection[]
-  participants User[]           @relation("WorkspaceParticipants")
-  readers     User[]           @relation("WorkspaceReaders")
-}
-
 model Collection {
-  id          String      @id @default(cuid())
-  workspaceId String
-  name        String
-  slug        String      @unique
-  imageUrl    String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  workspace   Workspace   @relation(fields: [workspaceId], references: [id])
-  mocks       MockRoute[]
+  id           String      @id @default(cuid())
+  name         String
+  slug         String
+  imageUrl     String?
+  ownerId      String?
+  owner        User?       @relation("CollectionOwner", fields: [ownerId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  isPrivate    Boolean?     @default(true)
+  mocks        MockRoute[]
+  participants User[]      @relation("CollectionParticipants")
+  readers      User[]      @relation("CollectionReaders")
 }
 
 model MockRoute {
@@ -76,19 +66,19 @@ model MockRule {
 }
 
 model User {
-  id            String            @id @default(cuid())
-  email         String?           @unique
-  emailVerified DateTime?
-  name          String?
-  image         String?
-  group         String            @default("member")
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
-  accounts      Account[]
-  sessions      Session[]
-  ownedWorkspaces Workspace[]     @relation("WorkspaceOwner")
-  participatingWorkspaces Workspace[] @relation("WorkspaceParticipants")
-  readingWorkspaces Workspace[]   @relation("WorkspaceReaders")
+  id                       String       @id @default(cuid())
+  email                    String?      @unique
+  emailVerified            DateTime?
+  name                     String?
+  image                    String?
+  group                    String       @default("member")
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+  accounts                 Account[]
+  sessions                 Session[]
+  collectionParticipations Collection[] @relation("CollectionParticipants")
+  collectionReaders        Collection[] @relation("CollectionReaders")
+  collections              Collection[] @relation("CollectionOwner")
 }
 
 model Account {
