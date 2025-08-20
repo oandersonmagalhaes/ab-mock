@@ -12,9 +12,6 @@ import { GET, POST } from './route';
 // Mock dependencies
 jest.mock('@/lib/db', () => ({
   prisma: {
-    environment: {
-      findFirst: jest.fn(),
-    },
     collection: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),

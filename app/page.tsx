@@ -11,6 +11,7 @@ type Collection = {
   slug: string;
   imageUrl?: string | null;
   isPrivate: boolean;
+  ownerId: string | null;
 };
 
 export default function Home() {
@@ -136,7 +137,6 @@ export default function Home() {
                 href={`/collections/${collection.slug}`}
               >
                 <>
-                  {console.log(collection)}
                   <div className="flex flex-col items-center justify-center pt-6">
                     {collection.imageUrl ? (
                       <div className="mb-4 relative">

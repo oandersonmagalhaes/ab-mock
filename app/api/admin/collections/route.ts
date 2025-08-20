@@ -24,9 +24,8 @@ export async function POST(req: NextRequest) {
       { error: 'name_and_slug_required' },
       { status: 400 }
     );
-  const ws = await prisma.workspace.findFirst();
   const col = await prisma.collection.create({
-    data: { name, slug, imageUrl, workspaceId: ws!.id },
+    data: { name, slug, imageUrl },
   });
   const mock = await prisma.mockRoute.create({
     data: {

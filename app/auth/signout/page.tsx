@@ -1,13 +1,31 @@
 'use client';
 
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Session } from 'next-auth';
 
-export default function SignOutClient({ session }: { session: Session }) {
+export default function SignOutPage() {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+
+  // If not authenticated, redirect to signin
+  if (status === 'unauthenticated') {
+    router.push('/auth/signin');
+    return null;
+  }
+
+  // Show loading while checking session
+  if (status === 'loading') {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mx-auto"></div>
+          <p className="mt-4 text-zinc-400">Loading...</p>
+        </div>
+      </main>
+    );
+  }
 
   const handleSignOut = async () => {
     setIsSigningOut(true);

@@ -8,18 +8,19 @@ export const dynamic = 'force-dynamic';
 
 async function ALL(
   req: NextRequest,
-  { params }: { params: { slug: string[] } }
+  { params }: { params: Promise<{ slug: string[] }> }
 ) {
   const method = req.method.toUpperCase();
 
-  const parts = params.slug || [];
+  const { slug } = await params;
+  const parts = slug || [];
   if (parts.length === 0) {
     return NextResponse.json({ error: 'collection_required' }, { status: 400 });
   }
   const collectionSlug = parts[0];
   const pathname = '/' + parts.slice(1).join('/');
 
-  const col = await prisma.collection.findUnique({
+  const col = await prisma.collection.findFirst({
     where: { slug: collectionSlug },
     select: { id: true },
   });
@@ -118,5 +119,3 @@ export const PATCH = ALL;
 export const DELETE = ALL;
 export const OPTIONS = ALL;
 export const HEAD = ALL;
-export const TRACE = ALL;
-export const CONNECT = ALL;
