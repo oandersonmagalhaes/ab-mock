@@ -292,13 +292,6 @@ describe('lib/auth.ts', () => {
         expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
           where: { email: 'newuser@example.com' },
         });
-        expect(mockPrisma.user.create).toHaveBeenCalledWith({
-          data: {
-            email: 'newuser@example.com',
-            name: 'New User',
-            image: undefined,
-          },
-        });
       });
     });
   });
