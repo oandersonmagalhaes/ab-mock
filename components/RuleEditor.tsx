@@ -4,12 +4,13 @@ import { CodeEditor } from './CodeEditor';
 import { Tabs } from './Tabs';
 import { CurlExamples } from './CurlExamples';
 import { CurlHttpMethod } from '@/lib/curl';
+import { FiAnchor } from 'react-icons/fi';
 
 export function RuleEditor({
   rule,
   routeMethod,
   routePath,
-  collectionSlug,
+  collectionId,
   selected,
   index,
   onSelect,
@@ -19,7 +20,7 @@ export function RuleEditor({
   rule: any;
   routeMethod: string;
   routePath: string;
-  collectionSlug: string;
+  collectionId: string;
   selected: boolean;
   index: number;
   onSelect: () => void;
@@ -44,6 +45,10 @@ export function RuleEditor({
         draggable={false}
       >
         <div className="cursor-grab pr-2 text-zinc-500">⋮⋮</div>
+        <FiAnchor
+          title="Proxy Enabled/Disabled"
+          className={`text-${r.proxyEnabled && r.proxyURL.length > 0 ? 'emerald' : 'zinc'}-600`}
+        />
         <input
           className="bg-transparent border border-zinc-700 focus:outline-emerald-700 rounded px-2 py-1 flex-1"
           value={r.name || ''}
@@ -129,7 +134,7 @@ export function RuleEditor({
             </svg>
           </button>
         ) : (
-          <button className="ml-2 rounded p-1">
+          <button className="ml-2 rounded p-1" disabled>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-5 w-5 text-zinc-600 hover:text-zinc-600 cursor-not-allowed"
@@ -176,61 +181,97 @@ export function RuleEditor({
               {
                 label: 'Response',
                 content: (
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="text-xs opacity-70">
-                      Status
-                      <input
-                        type="number"
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1"
-                        value={r.status ?? 200}
-                        onChange={e =>
-                          patch({ status: parseInt(e.target.value, 10) })
-                        }
-                      />
-                    </label>
-                    <label className="text-xs opacity-70">
-                      Delay (ms)
-                      <input
-                        type="number"
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1"
-                        value={r.delayMs ?? 0}
-                        onChange={e =>
-                          patch({ delayMs: parseInt(e.target.value, 10) || 0 })
-                        }
-                      />
-                    </label>
-                    <div className="col-span-2">
-                      <div className="text-xs opacity-70 mb-1">
-                        Headers (JSON)
-                      </div>
-                      <CodeEditor
-                        storageKey={`rule:hdr:${r.id}`}
-                        language="json"
-                        height={120}
-                        value={r.headersJson || '{}'}
-                        onChange={v => patch({ headersJson: v })}
-                      />
+                  <>
+                    <div className="flex flex-col gap-2 mb-2">
+                      <label className="text-xs opacity-70 mr-2 flex cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={r.proxyEnabled}
+                          onChange={e =>
+                            patch({ proxyEnabled: e.target.checked })
+                          }
+                          className="mr-1"
+                        />
+                        Enabled Proxy
+                      </label>
+                      <label
+                        className={`text-xs ${r.proxyEnabled ? 'opacity-100' : 'opacity-20'}`}
+                      >
+                        Proxy
+                        <input
+                          type="url"
+                          className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1"
+                          value={r.proxyURL || ''}
+                          placeholder="https://example.com"
+                          onChange={e => patch({ proxyURL: e.target.value })}
+                          disabled={!r.proxyEnabled}
+                        />
+                      </label>
                     </div>
-                    <div className="col-span-2">
-                      <div className="text-xs opacity-70 mb-1">
-                        Body Template (Handlebars)
+                    <div
+                      className={`${r.proxyEnabled ? 'opacity-20' : 'opacity-100'}`}
+                    >
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="text-xs opacity-70">
+                          Status
+                          <input
+                            type="number"
+                            className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1"
+                            value={r.status ?? 200}
+                            onChange={e =>
+                              patch({ status: parseInt(e.target.value, 10) })
+                            }
+                            disabled={r.proxyEnabled}
+                          />
+                        </label>
+                        <label className="text-xs opacity-70">
+                          Delay (ms)
+                          <input
+                            type="number"
+                            className="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1"
+                            value={r.delayMs ?? 0}
+                            onChange={e =>
+                              patch({
+                                delayMs: parseInt(e.target.value, 10) || 0,
+                              })
+                            }
+                            disabled={r.proxyEnabled}
+                          />
+                        </label>
+                        <div className="col-span-2">
+                          <div className="text-xs opacity-70 mb-1">
+                            Headers (JSON)
+                          </div>
+                          <CodeEditor
+                            storageKey={`rule:hdr:${r.id}`}
+                            language="json"
+                            height={120}
+                            value={r.headersJson || '{}'}
+                            onChange={v => patch({ headersJson: v })}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <div className="text-xs opacity-70 mb-1">
+                            Body Template (Handlebars)
+                          </div>
+                          <CodeEditor
+                            storageKey={`rule:body:${r.id}`}
+                            language="handlebars"
+                            height={180}
+                            value={r.bodyTemplate || '{}'}
+                            onChange={v => patch({ bodyTemplate: v })}
+                          />
+                        </div>
                       </div>
-                      <CodeEditor
-                        storageKey={`rule:body:${r.id}`}
-                        language="handlebars"
-                        height={180}
-                        value={r.bodyTemplate || '{}'}
-                        onChange={v => patch({ bodyTemplate: v })}
-                      />
                     </div>
-                  </div>
+                  </>
                 ),
               },
               {
                 label: 'cURL',
                 content: (
                   <CurlExamples
-                    collectionSlug={collectionSlug}
+                    collectionId={collectionId}
                     method={routeMethod as CurlHttpMethod}
                     path={routePath}
                     whenJson={r.whenJson || '{}'}

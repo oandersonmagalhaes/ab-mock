@@ -3,14 +3,15 @@
 import { useEffect, useState } from 'react';
 import { RuleEditor } from './RuleEditor';
 import Loading from './Loading';
+import Card from './Card';
 
 export function MockEditor({
-  collectionSlug,
+  collectionId,
   mock,
   onSaved,
   onDeleted,
 }: {
-  collectionSlug: string;
+  collectionId: string;
   mock: any;
   onSaved: () => void;
   onDeleted: () => void;
@@ -24,6 +25,7 @@ export function MockEditor({
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [dragPos, setDragPos] = useState<'top' | 'bottom' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingNewRule, setIsLoadingNewRule] = useState(false);
 
   function setNiceDragImage(e: React.DragEvent) {
     const node = (e.currentTarget as HTMLElement).cloneNode(
@@ -130,26 +132,35 @@ export function MockEditor({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        <select
-          className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
-          value={form.method}
-          onChange={e => setForm({ ...form, method: e.target.value })}
-        >
-          <option value="GET">GET</option>
-          <option value="POST">POST</option>
-          <option value="PUT">PUT</option>
-          <option value="PATCH">PATCH</option>
-          <option value="DELETE">DELETE</option>
-          <option value="HEAD">HEAD</option>
-          <option value="OPTIONS">OPTIONS</option>
-        </select>
-        <input
-          className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
-          value={form.path}
-          onChange={e => setForm({ ...form, path: e.target.value })}
-        />
-      </div>
+      {isLoading ? (
+        <div className="animate-pulse space-y-3 mb-3">
+          <div className="grid grid-cols-12 gap-4">
+            <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+            <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <select
+            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
+            value={form.method}
+            onChange={e => setForm({ ...form, method: e.target.value })}
+          >
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+            <option value="HEAD">HEAD</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+          <input
+            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
+            value={form.path}
+            onChange={e => setForm({ ...form, path: e.target.value })}
+          />
+        </div>
+      )}
 
       <div className="mt-6 space-y-2">
         <div className="flex items-center gap-2">
@@ -158,7 +169,7 @@ export function MockEditor({
           <button
             className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm"
             onClick={async () => {
-              setIsLoading(true);
+              setIsLoadingNewRule(true);
               const res = await fetch(`/api/admin/mocks/${mock.id}/rules`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -178,7 +189,7 @@ export function MockEditor({
                 return;
               }
               await loadDetails();
-              setIsLoading(false);
+              setIsLoadingNewRule(false);
               onSaved();
             }}
           >
@@ -186,9 +197,24 @@ export function MockEditor({
           </button>
         </div>
         {isLoading ? (
-          <div className="flex justify-center space-y-3">
-            <Loading />
-          </div>
+          <Card>
+            <div className="animate-pulse space-y-3 mb-3">
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-8"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+              </div>
+
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-2"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-2"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-2"></div>
+              </div>
+              <div className="h-40 bg-white/20 rounded-md w-1/1"></div>
+            </div>
+          </Card>
         ) : (
           <div onDragOver={e => e.preventDefault()} className="space-y-3">
             {(rules || []).map((r: any, idx: number) => {
@@ -259,7 +285,7 @@ export function MockEditor({
 
                   <RuleEditor
                     rule={r}
-                    collectionSlug={collectionSlug}
+                    collectionId={collectionId}
                     routeMethod={form.method}
                     routePath={form.path}
                     selected={selectedRuleId === r.id}
@@ -290,7 +316,21 @@ export function MockEditor({
                 </div>
               );
             })}
-
+            {isLoadingNewRule && (
+              <div className="inset-0 flex items-center justify-center">
+                <Card>
+                  <div className="animate-pulse space-y-3">
+                    <div className="grid grid-cols-12 gap-4">
+                      <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                      <div className="h-10 bg-white/20 rounded-md col-span-8"></div>
+                      <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                      <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                      <div className="h-10 bg-white/20 rounded-md col-span-1"></div>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            )}
             {Boolean(rules?.length) && (
               <div
                 className="h-6 relative"

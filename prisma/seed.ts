@@ -19,6 +19,16 @@ async function main() {
       data: { name: 'Default', slug: 'default', ownerId: firstUser?.id },
     });
   }
+  const collectionsWithoutOwner = await prisma.collection.findMany({
+    where: { ownerId: null },
+  });
+
+  if (collectionsWithoutOwner.length > 0) {
+    await prisma.collection.updateMany({
+      where: { ownerId: null },
+      data: { ownerId: firstUser?.id },
+    });
+  }
   console.log('Seed complete');
 }
 

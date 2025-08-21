@@ -26,6 +26,8 @@ export async function PATCH(
       headersJson: incoming.headersJson,
       bodyTemplate: incoming.bodyTemplate,
       enabled: incoming.enabled,
+      proxyEnabled: incoming.proxyEnabled,
+      proxyURL: incoming.proxyURL,
     },
   });
   return NextResponse.json(r);

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { MockEditor } from '@/components/MockEditor';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import Loading from '@/components/Loading';
+import { Collection } from '@prisma/client';
 
 type Mock = {
   id: string;
@@ -19,19 +19,25 @@ type Mock = {
 };
 
 export default function CollectionPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+  const params = useParams<{ id: string }>();
+  const id = params.id;
   const [isLoading, setIsLoading] = useState(true);
-
+  const [collection, setCollection] = useState<Collection | null>(null);
   const [list, setList] = useState<Mock[]>([]);
   const [sel, setSel] = useState<Mock | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/mocks?collection=${slug}`, {
+      const responseCollection = await fetch(`/api/admin/collections/${id}`, {
         cache: 'no-store',
       });
-      const data = await res.json();
+      const dataCollection = await responseCollection.json();
+      setCollection(dataCollection);
+
+      const responseMocks = await fetch(`/api/admin/mocks?collection=${id}`, {
+        cache: 'no-store',
+      });
+      const data = await responseMocks.json();
       const mocksList = Array.isArray(data) ? data : [];
       setList(mocksList);
       setSel(currentSel =>
@@ -46,7 +52,7 @@ export default function CollectionPage() {
       setSel(null);
       setIsLoading(false);
     }
-  }, [slug]);
+  }, [id]);
 
   useEffect(() => {
     load();
@@ -59,14 +65,31 @@ export default function CollectionPage() {
           ← Collections
         </Link>
         <h1 className="text-2xl font-semibold">
-          <span className="text-emerald-400 cursor-default">{slug}</span>
+          <span className="text-emerald-400 cursor-default">
+            {isLoading ? (
+              <div className="animate-pulse space-y-3">
+                <div className="grid grid-cols-12 gap-4">
+                  <div className="h-9 bg-white/20 rounded-md col-span-12 py-2"></div>
+                </div>
+              </div>
+            ) : (
+              collection?.name
+            )}
+          </span>
         </h1>
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <aside className="md:col-span-1 space-y-2">
           {isLoading ? (
-            <Loading />
+            <div className="animate-pulse space-y-3 mb-3">
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-14 bg-white/20 rounded-md col-span-12 py-2"></div>
+                <hr className="border-zinc-700 col-span-12" />
+                <div className="h-14 bg-white/20 rounded-md col-span-12"></div>
+                <div className="h-14 bg-white/20 rounded-md col-span-12"></div>
+              </div>
+            </div>
           ) : (
             <>
               <button
@@ -78,7 +101,7 @@ export default function CollectionPage() {
                     method: 'POST',
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({
-                      collectionSlug: slug,
+                      collectionId: id,
                       method: 'GET',
                       path: '/hello',
                       status: 200,
@@ -131,7 +154,7 @@ export default function CollectionPage() {
           {sel ? (
             <MockEditor
               mock={sel}
-              collectionSlug={slug}
+              collectionId={id}
               onSaved={load}
               onDeleted={() => {
                 setSel(null);
@@ -139,7 +162,18 @@ export default function CollectionPage() {
               }}
             />
           ) : isLoading ? (
-            <Loading />
+            <div className="animate-pulse space-y-3 mb-3">
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+              </div>
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-3"></div>
+              </div>
+              <div className="grid grid-cols-12 gap-4">
+                <div className="bg-white/20 rounded-md col-span-12 h-[300px]"></div>
+              </div>
+            </div>
           ) : (
             <div className="text-zinc-400">Select a mock to edit</div>
           )}

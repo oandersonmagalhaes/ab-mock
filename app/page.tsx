@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import CollectionCard from '@/components/CollectionCard';
 import Dialog from '@/components/Dialog';
 import Loading from '@/components/Loading';
-import { FiLock } from 'react-icons/fi';
+import { FiGlobe, FiLock } from 'react-icons/fi';
 
 type Collection = {
   id: string;
@@ -134,7 +134,7 @@ export default function Home() {
             {list.map(collection => (
               <CollectionCard
                 key={collection.id}
-                href={`/collections/${collection.slug}`}
+                href={`/collections/${collection.id}`}
               >
                 <>
                   <div className="flex flex-col items-center justify-center pt-6">
@@ -164,7 +164,7 @@ export default function Home() {
                     </div>
                   </div>
                   <span className="absolute right-4 top-4 text-xs text-zinc-100/50">
-                    {collection.isPrivate ? <FiLock /> : 'Public'}
+                    {collection.isPrivate ? <FiLock /> : <FiGlobe />}
                   </span>
                 </>
               </CollectionCard>

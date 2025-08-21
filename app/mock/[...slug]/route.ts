@@ -17,20 +17,20 @@ async function ALL(
   if (parts.length === 0) {
     return NextResponse.json({ error: 'collection_required' }, { status: 400 });
   }
-  const collectionSlug = parts[0];
+  const collectionId = parts[0];
   const pathname = '/' + parts.slice(1).join('/');
 
-  const col = await prisma.collection.findFirst({
-    where: { slug: collectionSlug },
+  const col = await prisma.collection.findUnique({
+    where: { id: collectionId },
     select: { id: true },
   });
   if (!col)
     return NextResponse.json(
-      { error: 'env_or_collection_not_found' },
+      { error: 'collection_not_found' },
       { status: 404 }
     );
 
-  const candidates = await prisma.mockRoute.findMany({
+  const candidateMocks = await prisma.mockRoute.findMany({
     where: {
       collectionId: col.id,
       method,
@@ -39,7 +39,7 @@ async function ALL(
     orderBy: [{ path: 'desc' }, { updatedAt: 'desc' }],
   });
 
-  for (const mk of candidates) {
+  for (const mk of candidateMocks) {
     const m = matchPath(mk.path, pathname);
     if (!m.ok) continue;
 
@@ -55,12 +55,28 @@ async function ALL(
       orderBy: { order: 'asc' },
     });
 
-    for (const r of rules) {
-      if (!matchWhen(r.whenJson, ctx)) continue;
-      const res = makeResponse(r.status, r.headersJson, r.bodyTemplate, ctx);
-      if (r.delayMs > 0) await new Promise(rp => setTimeout(rp, r.delayMs));
+    for (const rule of rules) {
+      if (!matchWhen(rule.whenJson, ctx)) continue;
+      if (rule.proxyEnabled && rule.proxyURL) {
+        const proxyRes = await fetch(rule.proxyURL, {
+          method: mk.method,
+          headers: ctx.headers,
+          body: ctx.body && JSON.stringify(ctx.body),
+        });
+        return new NextResponse(await proxyRes.text(), {
+          status: proxyRes.status,
+        });
+      }
+      const res = makeResponse(
+        rule.status,
+        rule.headersJson,
+        rule.bodyTemplate,
+        ctx
+      );
+      if (rule.delayMs > 0)
+        await new Promise(rp => setTimeout(rp, rule.delayMs));
       res.headers.set('X-Mock-Route-Id', mk.id);
-      res.headers.set('X-Mock-Rule-Id', r.id);
+      res.headers.set('X-Mock-Rule-Id', rule.id);
       return res;
     }
 
