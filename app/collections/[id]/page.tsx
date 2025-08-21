@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from 'react';
 import { MockEditor } from '@/components/MockEditor';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import Loading from '@/components/Loading';
 import { Collection } from '@prisma/client';
 
 type Mock = {
@@ -67,7 +66,15 @@ export default function CollectionPage() {
         </Link>
         <h1 className="text-2xl font-semibold">
           <span className="text-emerald-400 cursor-default">
-            {collection?.name}
+            {isLoading ? (
+              <div className="animate-pulse space-y-3">
+                <div className="grid grid-cols-12 gap-4">
+                  <div className="h-9 bg-white/20 rounded-md col-span-12 py-2"></div>
+                </div>
+              </div>
+            ) : (
+              collection?.name
+            )}
           </span>
         </h1>
       </header>
@@ -75,7 +82,14 @@ export default function CollectionPage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <aside className="md:col-span-1 space-y-2">
           {isLoading ? (
-            <Loading />
+            <div className="animate-pulse space-y-3 mb-3">
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-14 bg-white/20 rounded-md col-span-12 py-2"></div>
+                <hr className="border-zinc-700 col-span-12" />
+                <div className="h-14 bg-white/20 rounded-md col-span-12"></div>
+                <div className="h-14 bg-white/20 rounded-md col-span-12"></div>
+              </div>
+            </div>
           ) : (
             <>
               <button
@@ -148,7 +162,18 @@ export default function CollectionPage() {
               }}
             />
           ) : isLoading ? (
-            <Loading />
+            <div className="animate-pulse space-y-3 mb-3">
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+                <div className="h-10 bg-white/20 rounded-md col-span-6"></div>
+              </div>
+              <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-3"></div>
+              </div>
+              <div className="grid grid-cols-12 gap-4">
+                <div className="bg-white/20 rounded-md col-span-12 h-[300px]"></div>
+              </div>
+            </div>
           ) : (
             <div className="text-zinc-400">Select a mock to edit</div>
           )}
