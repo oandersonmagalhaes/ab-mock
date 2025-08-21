@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     data: {
       collectionId: collection.id,
       method: (data.method || 'GET').toUpperCase(),
-      path: data.path || '/', // path RELATIVO (ex.: /hello)
+      path: data.path || '/',
       status: data.status ?? 200,
       delayMs: data.delayMs ?? 0,
       headersJson: data.headersJson || '{}',

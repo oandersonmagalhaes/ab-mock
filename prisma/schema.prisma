@@ -59,6 +59,8 @@ model MockRule {
   headersJson  String    @default("{}")
   bodyTemplate String    @default("{}")
   createdAt    DateTime  @default(now())
+  proxyURL     String?   @default("")
+  proxyEnabled  Boolean?  @default(false)
   updatedAt    DateTime  @updatedAt
   route        MockRoute @relation("RouteRules", fields: [routeId], references: [id], onDelete: Cascade)
 

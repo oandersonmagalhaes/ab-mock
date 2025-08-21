@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { RuleEditor } from './RuleEditor';
 import Loading from './Loading';
+import Card from './Card';
 
 export function MockEditor({
   collectionId,
@@ -24,6 +25,7 @@ export function MockEditor({
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [dragPos, setDragPos] = useState<'top' | 'bottom' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingNewRule, setIsLoadingNewRule] = useState(false);
 
   function setNiceDragImage(e: React.DragEvent) {
     const node = (e.currentTarget as HTMLElement).cloneNode(
@@ -158,7 +160,7 @@ export function MockEditor({
           <button
             className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm"
             onClick={async () => {
-              setIsLoading(true);
+              setIsLoadingNewRule(true);
               const res = await fetch(`/api/admin/mocks/${mock.id}/rules`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -178,7 +180,7 @@ export function MockEditor({
                 return;
               }
               await loadDetails();
-              setIsLoading(false);
+              setIsLoadingNewRule(false);
               onSaved();
             }}
           >
@@ -290,7 +292,16 @@ export function MockEditor({
                 </div>
               );
             })}
-
+            {isLoadingNewRule && (
+              <div className="inset-0 flex items-center justify-center">
+                <Card>
+                  <div className="flex col gap-3">
+                    <Loading />
+                    Adding new rule...
+                  </div>
+                </Card>
+              </div>
+            )}
             {Boolean(rules?.length) && (
               <div
                 className="h-6 relative"
