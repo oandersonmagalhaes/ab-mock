@@ -5,6 +5,7 @@ import { MockEditor } from '@/components/MockEditor';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Collection } from '@prisma/client';
+import { FiDownload, FiSettings, FiUsers } from 'react-icons/fi';
 
 type Mock = {
   id: string;
@@ -60,23 +61,57 @@ export default function CollectionPage() {
 
   return (
     <main className="p-6 max-w-6xl mx-auto">
-      <header className="flex items-center gap-4 mb-6">
-        <Link href="/" className="text-zinc-400 hover:text-zinc-200">
+      <header className="flex flex-row gap-4 mb-6 relative">
+        <Link href="/" className="text-zinc-400 hover:text-zinc-200 w-[140px]">
           ← Collections
         </Link>
-        <h1 className="text-2xl font-semibold">
-          <span className="text-emerald-400 cursor-default">
-            {isLoading ? (
-              <div className="animate-pulse space-y-3">
-                <div className="grid grid-cols-12 gap-4">
-                  <div className="h-9 bg-white/20 rounded-md col-span-12 py-2"></div>
-                </div>
+
+        {isLoading ? (
+          <div className="animate-pulse space-y-3 grow">
+            <div className="grid grid-cols-12 gap-4">
+              <div className="h-9 bg-white/20 rounded-md col-span-9 py-2"></div>
+              <div className="h-9 bg-white/20 rounded-md col-span-1 py-2"></div>
+              <div className="h-9 bg-white/20 rounded-md col-span-1 py-2"></div>
+              <div className="h-9 bg-white/20 rounded-md col-span-1 py-2"></div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="grow">
+              <div className="font-mono">
+                <h1 className="text-2xl font-semibold">
+                  <span className="text-emerald-400 cursor-default">
+                    {collection?.name}
+                  </span>
+                </h1>
               </div>
-            ) : (
-              collection?.name
-            )}
-          </span>
-        </h1>
+            </div>
+            <div className="flex flex-row gap-4">
+              <div className="bg-zinc-100/10 rounded-md p-1">
+                <FiUsers
+                  title="Collaboration"
+                  className="text-2xl text-zinc-400 hover:text-zinc-300 w-[50px] h-7 py-2 cursor-pointer"
+                />
+              </div>
+              <Link
+                href={`/api/admin/collections/${id}/swagger.json`}
+                className="bg-zinc-100/10 rounded-md p-1"
+                target="_blank"
+              >
+                <FiDownload
+                  title="Download"
+                  className="text-2xl text-zinc-400 hover:text-zinc-300 w-[50px] h-7 py-2 cursor-pointer"
+                />
+              </Link>
+              <div className="bg-zinc-100/10 rounded-md p-1">
+                <FiSettings
+                  title="Settings"
+                  className="text-2xl text-zinc-400 hover:text-zinc-300 w-[50px] h-7 py-2 cursor-pointer"
+                />
+              </div>
+            </div>
+          </>
+        )}
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
