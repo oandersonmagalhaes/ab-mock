@@ -5,12 +5,12 @@ import { RuleEditor } from './RuleEditor';
 import Loading from './Loading';
 
 export function MockEditor({
-  collectionSlug,
+  collectionId,
   mock,
   onSaved,
   onDeleted,
 }: {
-  collectionSlug: string;
+  collectionId: string;
   mock: any;
   onSaved: () => void;
   onDeleted: () => void;
@@ -259,7 +259,7 @@ export function MockEditor({
 
                   <RuleEditor
                     rule={r}
-                    collectionSlug={collectionSlug}
+                    collectionId={collectionId}
                     routeMethod={form.method}
                     routePath={form.path}
                     selected={selectedRuleId === r.id}

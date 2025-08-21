@@ -5,6 +5,7 @@ import { MockEditor } from '@/components/MockEditor';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Loading from '@/components/Loading';
+import { Collection } from '@prisma/client';
 
 type Mock = {
   id: string;
@@ -19,19 +20,25 @@ type Mock = {
 };
 
 export default function CollectionPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+  const params = useParams<{ id: string }>();
+  const id = params.id;
   const [isLoading, setIsLoading] = useState(true);
-
+  const [collection, setCollection] = useState<Collection | null>(null);
   const [list, setList] = useState<Mock[]>([]);
   const [sel, setSel] = useState<Mock | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/mocks?collection=${slug}`, {
+      const responseCollection = await fetch(`/api/admin/collections/${id}`, {
         cache: 'no-store',
       });
-      const data = await res.json();
+      const dataCollection = await responseCollection.json();
+      setCollection(dataCollection);
+
+      const responseMocks = await fetch(`/api/admin/mocks?collection=${id}`, {
+        cache: 'no-store',
+      });
+      const data = await responseMocks.json();
       const mocksList = Array.isArray(data) ? data : [];
       setList(mocksList);
       setSel(currentSel =>
@@ -46,7 +53,7 @@ export default function CollectionPage() {
       setSel(null);
       setIsLoading(false);
     }
-  }, [slug]);
+  }, [id]);
 
   useEffect(() => {
     load();
@@ -59,7 +66,9 @@ export default function CollectionPage() {
           ← Collections
         </Link>
         <h1 className="text-2xl font-semibold">
-          <span className="text-emerald-400 cursor-default">{slug}</span>
+          <span className="text-emerald-400 cursor-default">
+            {collection?.name}
+          </span>
         </h1>
       </header>
 
@@ -78,7 +87,7 @@ export default function CollectionPage() {
                     method: 'POST',
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({
-                      collectionSlug: slug,
+                      collectionId: id,
                       method: 'GET',
                       path: '/hello',
                       status: 200,
@@ -131,7 +140,7 @@ export default function CollectionPage() {
           {sel ? (
             <MockEditor
               mock={sel}
-              collectionSlug={slug}
+              collectionId={id}
               onSaved={load}
               onDeleted={() => {
                 setSel(null);

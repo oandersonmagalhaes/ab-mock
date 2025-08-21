@@ -9,7 +9,7 @@ export function RuleEditor({
   rule,
   routeMethod,
   routePath,
-  collectionSlug,
+  collectionId,
   selected,
   index,
   onSelect,
@@ -19,7 +19,7 @@ export function RuleEditor({
   rule: any;
   routeMethod: string;
   routePath: string;
-  collectionSlug: string;
+  collectionId: string;
   selected: boolean;
   index: number;
   onSelect: () => void;
@@ -230,7 +230,7 @@ export function RuleEditor({
                 label: 'cURL',
                 content: (
                   <CurlExamples
-                    collectionSlug={collectionSlug}
+                    collectionId={collectionId}
                     method={routeMethod as CurlHttpMethod}
                     path={routePath}
                     whenJson={r.whenJson || '{}'}

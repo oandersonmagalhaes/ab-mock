@@ -6,7 +6,7 @@ describe('curl.ts', () => {
     describe('When building basic curl examples', () => {
       it('Then should generate correct GET request', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'test-collection',
+          collectionId: 'test-collection',
           method: 'GET',
           path: '/users',
           whenJson: '{}',
@@ -22,7 +22,7 @@ describe('curl.ts', () => {
 
       it('Then should generate correct POST request with body', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'POST',
           path: '/users',
           whenJson: '{"body": {"name": "John", "email": "john@example.com"}}',
@@ -41,7 +41,7 @@ describe('curl.ts', () => {
       it('Then should use provided base URL', () => {
         const result = buildCurlExamples({
           baseUrl: 'https://api.example.com',
-          collectionSlug: 'v1',
+          collectionId: 'v1',
           method: 'GET',
           path: '/health',
           whenJson: '{}',
@@ -54,7 +54,7 @@ describe('curl.ts', () => {
     describe('When handling path parameters', () => {
       it('Then should replace path parameters with sample values', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'users',
+          collectionId: 'users',
           method: 'GET',
           path: '/users/:id/posts/:postId',
           whenJson: '{"params": {"id": "123", "postId": "456"}}',
@@ -65,7 +65,7 @@ describe('curl.ts', () => {
 
       it('Then should use default sample values for missing params', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'users',
+          collectionId: 'users',
           method: 'GET',
           path: '/users/:id',
           whenJson: '{}',
@@ -76,7 +76,7 @@ describe('curl.ts', () => {
 
       it('Then should handle path parameter conditions', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'users',
+          collectionId: 'users',
           method: 'GET',
           path: '/users/:id',
           whenJson: '{"params": {"id": {"$eq": "user-123"}}}',
@@ -89,7 +89,7 @@ describe('curl.ts', () => {
     describe('When handling query parameters', () => {
       it('Then should add query parameters to URL', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/search',
           whenJson: '{"query": {"q": "test", "limit": "10"}}',
@@ -100,7 +100,7 @@ describe('curl.ts', () => {
 
       it('Then should handle query parameter conditions', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/users',
           whenJson:
@@ -113,7 +113,7 @@ describe('curl.ts', () => {
 
       it('Then should handle query parameter conditions is empty', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/users',
           whenJson: '{}',
@@ -126,7 +126,7 @@ describe('curl.ts', () => {
     describe('When handling headers', () => {
       it('Then should add custom headers', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/secure',
           whenJson:
@@ -139,7 +139,7 @@ describe('curl.ts', () => {
 
       it('Then should handle header conditions', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/test',
           whenJson:
@@ -154,7 +154,7 @@ describe('curl.ts', () => {
     describe('When handling request body', () => {
       it('Then should add body for POST requests', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'POST',
           path: '/users',
           whenJson: '{"body": {"name": "Alice", "age": 30}}',
@@ -166,7 +166,7 @@ describe('curl.ts', () => {
 
       it('Then should add body for PUT requests', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'PUT',
           path: '/users/1',
           whenJson: '{"body": {"name": "Updated Name"}}',
@@ -177,7 +177,7 @@ describe('curl.ts', () => {
 
       it('Then should add body for PATCH requests', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'PATCH',
           path: '/users/1',
           whenJson: '{"body": {"status": "active"}}',
@@ -188,7 +188,7 @@ describe('curl.ts', () => {
 
       it('Then should not add body for GET requests', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/users',
           whenJson: '{"body": {"name": "test"}}',
@@ -199,7 +199,7 @@ describe('curl.ts', () => {
 
       it('Then should not add body for DELETE requests', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'DELETE',
           path: '/users/1',
           whenJson: '{"body": {"confirm": true}}',
@@ -210,7 +210,7 @@ describe('curl.ts', () => {
 
       it('Then should not override existing Content-Type header', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'POST',
           path: '/upload',
           whenJson:
@@ -227,7 +227,7 @@ describe('curl.ts', () => {
 
       it('Then should handle body conditions', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'POST',
           path: '/test',
           whenJson:
@@ -245,7 +245,7 @@ describe('curl.ts', () => {
     describe('When handling authorization conditions', () => {
       it('Then should generate alternative curl with bad auth when $ne is used', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'secure',
+          collectionId: 'secure',
           method: 'GET',
           path: '/protected',
           whenJson:
@@ -259,7 +259,7 @@ describe('curl.ts', () => {
 
       it('Then should not generate alternative curl for other auth conditions', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'secure',
+          collectionId: 'secure',
           method: 'GET',
           path: '/protected',
           whenJson:
@@ -276,7 +276,7 @@ describe('curl.ts', () => {
     describe('When handling path formatting', () => {
       it('Then should add leading slash if missing', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: 'users',
           whenJson: '{}',
@@ -287,7 +287,7 @@ describe('curl.ts', () => {
 
       it('Then should handle empty path', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '',
           whenJson: '{}',
@@ -298,7 +298,7 @@ describe('curl.ts', () => {
 
       it('Then should encode collection slug', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'my api v2',
+          collectionId: 'my api v2',
           method: 'GET',
           path: '/test',
           whenJson: '{}',
@@ -309,7 +309,7 @@ describe('curl.ts', () => {
 
       it('Then should build URL without query string when no query params', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/users',
           whenJson: '{}', // No query parameters
@@ -323,7 +323,7 @@ describe('curl.ts', () => {
     describe('When handling invalid JSON', () => {
       it('Then should handle invalid whenJson gracefully', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/test',
           whenJson: '{invalid json',
@@ -336,7 +336,7 @@ describe('curl.ts', () => {
 
       it('Then should handle empty whenJson', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/test',
           whenJson: '',
@@ -361,7 +361,7 @@ describe('curl.ts', () => {
       methods.forEach(method => {
         it(`Then should generate correct curl for ${method} method`, () => {
           const result = buildCurlExamples({
-            collectionSlug: 'api',
+            collectionId: 'api',
             method,
             path: '/test',
             whenJson: '{}',
@@ -392,7 +392,7 @@ describe('curl.ts', () => {
         });
 
         const result = buildCurlExamples({
-          collectionSlug: 'complex',
+          collectionId: 'complex',
           method: 'POST',
           path: '/users/:id',
           whenJson: complexWhen,
@@ -412,7 +412,7 @@ describe('curl.ts', () => {
     describe('When handling special characters', () => {
       it('Then should properly encode path parameters', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'GET',
           path: '/users/:email',
           whenJson: '{"params": {"email": "user@example.com"}}',
@@ -423,7 +423,7 @@ describe('curl.ts', () => {
 
       it('Then should handle special characters in body', () => {
         const result = buildCurlExamples({
-          collectionSlug: 'api',
+          collectionId: 'api',
           method: 'POST',
           path: '/test',
           whenJson:

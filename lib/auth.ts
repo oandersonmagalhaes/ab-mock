@@ -40,6 +40,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return session;
     },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async signIn({ user, account, profile }) {
       if (!user.email) return false;
 

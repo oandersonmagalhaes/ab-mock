@@ -16,12 +16,12 @@ export type CurlHttpMethod =
 
 export function buildCurlExamples(opts: {
   baseUrl?: string;
-  collectionSlug: string;
+  collectionId: string;
   method: CurlHttpMethod;
   path: string;
   whenJson: string;
 }): string[] {
-  const { baseUrl = 'http://localhost:3000', method, collectionSlug } = opts;
+  const { baseUrl = 'http://localhost:3000', method, collectionId } = opts;
   const when = safeJson(opts.whenJson, {}) as any;
 
   const params: Record<string, any> = sampleDomain(when.params);
@@ -40,7 +40,7 @@ export function buildCurlExamples(opts: {
     ),
   }).toString();
 
-  const url = `${baseUrl}/mock/${encodeURIComponent(collectionSlug)}${path}${qs ? `?${qs}` : ''}`;
+  const url = `${baseUrl}/mock/${encodeURIComponent(collectionId)}${path}${qs ? `?${qs}` : ''}`;
 
   const lines = [`curl -i \\`, `  -X ${method.toUpperCase()} \\`];
 

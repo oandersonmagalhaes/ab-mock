@@ -17,11 +17,11 @@ async function ALL(
   if (parts.length === 0) {
     return NextResponse.json({ error: 'collection_required' }, { status: 400 });
   }
-  const collectionSlug = parts[0];
+  const collectionId = parts[0];
   const pathname = '/' + parts.slice(1).join('/');
 
-  const col = await prisma.collection.findFirst({
-    where: { slug: collectionSlug },
+  const col = await prisma.collection.findUnique({
+    where: { id: collectionId },
     select: { id: true },
   });
   if (!col)

@@ -3,12 +3,12 @@ import { useMemo, useState } from 'react';
 import { buildCurlExamples, CurlHttpMethod } from '@/lib/curl';
 
 export function CurlExamples({
-  collectionSlug,
+  collectionId,
   method,
   path,
   whenJson,
 }: {
-  collectionSlug: string;
+  collectionId: string;
   method: CurlHttpMethod;
   path: string;
   whenJson: string;
@@ -17,7 +17,7 @@ export function CurlExamples({
   const cmds = useMemo(
     () =>
       buildCurlExamples({
-        collectionSlug,
+        collectionId,
         method,
         path,
         whenJson,
@@ -26,7 +26,7 @@ export function CurlExamples({
             ? window.location.origin
             : 'http://localhost:3000',
       }),
-    [collectionSlug, method, path, whenJson]
+    [collectionId, method, path, whenJson]
   );
 
   const copy = async (i: number) => {

@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'collection_required' }, { status: 400 });
 
   const [col] = await Promise.all([
-    prisma.collection.findFirst({ where: { slug: collection } }),
+    prisma.collection.findUnique({ where: { id: collection } }),
   ]);
   if (!col)
     return NextResponse.json(
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const data = await req.json();
   const [collection] = await Promise.all([
-    prisma.collection.findFirst({ where: { slug: data.collectionSlug } }),
+    prisma.collection.findUnique({ where: { id: data.collectionId } }),
   ]);
   if (!collection)
     return NextResponse.json(
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   await prisma.mockRule.create({
     data: {
       routeId: mock.id,
-      name: data.initialRuleName ?? 'Regra Inicial',
+      name: data.initialRuleName ?? 'Initial Rule',
       order: 0,
       enabled: true,
       whenJson: '{}',
