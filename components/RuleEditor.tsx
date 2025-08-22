@@ -163,7 +163,6 @@ export function RuleEditor({
                   <div>
                     <div className="text-xs opacity-70 mb-1">Rules (JSON)</div>
                     <CodeEditor
-                      storageKey={`rule:when:${r.id}`}
                       language="json"
                       height={160}
                       value={r.whenJson || '{}'}
@@ -243,7 +242,6 @@ export function RuleEditor({
                             Headers (JSON)
                           </div>
                           <CodeEditor
-                            storageKey={`rule:hdr:${r.id}`}
                             language="json"
                             height={120}
                             value={r.headersJson || '{}'}
@@ -255,7 +253,6 @@ export function RuleEditor({
                             Body Template (Handlebars)
                           </div>
                           <CodeEditor
-                            storageKey={`rule:body:${r.id}`}
                             language="handlebars"
                             height={180}
                             value={r.bodyTemplate || '{}'}
