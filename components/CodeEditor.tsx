@@ -2,8 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { OnMount } from '@monaco-editor/react';
 import Loading from './Loading';
 
@@ -11,47 +9,27 @@ import '@/lib/monacoLoader';
 
 const Monaco = dynamic(() => import('@monaco-editor/react'), { ssr: false });
 
-type CacheState = {
-  cache: Record<string, string>;
-  setValue: (k: string, v: string) => void;
-};
-
-const useEditorStore = create<CacheState>()(
-  persist(
-    set => ({
-      cache: {},
-      setValue: (k, v) => set(s => ({ cache: { ...s.cache, [k]: v } })),
-    }),
-    { name: 'mock-admin-editor-cache' }
-  )
-);
-
 export function CodeEditor({
-  storageKey,
   value = '',
   language = 'json',
   height = 240,
   onChange,
 }: {
-  storageKey: string;
   value?: string;
   language?: string;
   height?: number | string;
   onChange?: (v: string) => void;
 }) {
-  const cached = useEditorStore(s => s.cache[storageKey]);
-  const setCached = useEditorStore(s => s.setValue);
-  const [val, setVal] = useState(cached ?? value);
+  const [val, setVal] = useState(value);
   const [isEditorReady, setIsEditorReady] = useState(false);
 
   useEffect(() => {
-    setVal(cached ?? value);
-  }, [storageKey, value, cached]);
+    setVal(value);
+  }, [value]);
 
   const handleChange = (v?: string) => {
     const nv = v ?? '';
     setVal(nv);
-    setCached(storageKey, nv);
     onChange?.(nv);
   };
 

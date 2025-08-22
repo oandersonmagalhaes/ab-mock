@@ -4,6 +4,7 @@ import CollectionCard from '@/components/CollectionCard';
 import Dialog from '@/components/Dialog';
 import Loading from '@/components/Loading';
 import { FiGlobe, FiLock } from 'react-icons/fi';
+import Link from 'next/link';
 
 type Collection = {
   id: string;
@@ -85,13 +86,25 @@ export default function Home() {
               value={form.imageUrl}
               onChange={e => setForm({ ...form, imageUrl: e.target.value })}
             />
-            <hr className="border-zinc-100/50" />
+
             <button
               onClick={create}
-              className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2"
+              className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2 mt-4"
             >
               New collection
             </button>
+            <div className="flex items-center my-2">
+              <div className="flex-1 border-t border-gray-600"></div>
+              <span className="px-3 text-xs text-gray-400 bg-gray-800">OR</span>
+              <div className="flex-1 border-t border-gray-600"></div>
+            </div>
+
+            <Link
+              href={`/collections/importer`}
+              className="text-zinc-300 text-sm rounded px-4 py-2 w-full text-center"
+            >
+              Import from Swagger
+            </Link>
           </div>
         </Dialog>
         {isLoading ? (

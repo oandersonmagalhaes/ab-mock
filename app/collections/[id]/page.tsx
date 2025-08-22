@@ -5,7 +5,7 @@ import { MockEditor } from '@/components/MockEditor';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Collection } from '@prisma/client';
-import { FiDownload, FiSettings, FiUsers } from 'react-icons/fi';
+import { FiDownload, FiSettings, FiUsers, FiSearch } from 'react-icons/fi';
 
 type Mock = {
   id: string;
@@ -24,8 +24,14 @@ export default function CollectionPage() {
   const id = params.id;
   const [isLoading, setIsLoading] = useState(true);
   const [collection, setCollection] = useState<Collection | null>(null);
-  const [list, setList] = useState<Mock[]>([]);
+  const [mockList, setMockList] = useState<Mock[]>([]);
   const [sel, setSel] = useState<Mock | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Filter mockList based on search term
+  const filteredMockList = mockList.filter(mock =>
+    mock.path.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const load = useCallback(async () => {
     try {
@@ -40,7 +46,7 @@ export default function CollectionPage() {
       });
       const data = await responseMocks.json();
       const mocksList = Array.isArray(data) ? data : [];
-      setList(mocksList);
+      setMockList(mocksList);
       setSel(currentSel =>
         currentSel
           ? mocksList.find((m: Mock) => m.id === currentSel.id) || null
@@ -49,7 +55,7 @@ export default function CollectionPage() {
       setIsLoading(false);
     } catch (error) {
       console.error('Failed to load mocks:', error);
-      setList([]);
+      setMockList([]);
       setSel(null);
       setIsLoading(false);
     }
@@ -119,6 +125,7 @@ export default function CollectionPage() {
           {isLoading ? (
             <div className="animate-pulse space-y-3 mb-3">
               <div className="grid grid-cols-12 gap-4">
+                <div className="h-10 bg-white/20 rounded-md col-span-12 py-2"></div>
                 <div className="h-14 bg-white/20 rounded-md col-span-12 py-2"></div>
                 <hr className="border-zinc-700 col-span-12" />
                 <div className="h-14 bg-white/20 rounded-md col-span-12"></div>
@@ -127,6 +134,18 @@ export default function CollectionPage() {
             </div>
           ) : (
             <>
+              <div className="relative mb-4">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <FiSearch className="h-5 w-5 text-zinc-400" />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search by path..."
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none  focus:outline-emerald-700"
+                />
+              </div>
               <button
                 className="w-full text-left border border-zinc-700 rounded px-3 py-2 hover:border-zinc-500 bg-zinc-800/50"
                 onClick={async () => {
@@ -171,13 +190,31 @@ export default function CollectionPage() {
                 </div>
               </button>
               <hr className="border-zinc-700 mt-3 mb-3" />
-              {list.map(m => (
+              {filteredMockList.map(m => (
                 <button
                   key={m.id}
                   onClick={() => setSel(m)}
                   className={`w-full text-left border rounded px-3 py-2 ${sel?.id === m.id ? 'border-emerald-500 hover:border-emerald-300' : 'border-zinc-700 hover:border-zinc-500'} `}
                 >
-                  <div className="text-sm opacity-75">{m.method}</div>
+                  <div className="text-sm opacity-75 mb-1">
+                    <span
+                      className={`px-2 py-1 text-xs font-mono rounded text-white ${
+                        m.method === 'GET'
+                          ? 'bg-blue-600'
+                          : m.method === 'POST'
+                            ? 'bg-green-600'
+                            : m.method === 'PUT'
+                              ? 'bg-orange-600'
+                              : m.method === 'DELETE'
+                                ? 'bg-red-600'
+                                : m.method === 'PATCH'
+                                  ? 'bg-purple-600'
+                                  : 'bg-gray-600'
+                      }`}
+                    >
+                      {m.method}
+                    </span>
+                  </div>
                   <div className="font-mono truncate">{m.path}</div>
                 </button>
               ))}

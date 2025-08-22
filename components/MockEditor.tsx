@@ -142,9 +142,14 @@ export function MockEditor({
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <select
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
+            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none  focus:outline-emerald-700"
             value={form.method}
-            onChange={e => setForm({ ...form, method: e.target.value })}
+            onChange={e => {
+              setForm({ ...form, method: e.target.value });
+            }}
+            onBlur={() => {
+              save();
+            }}
           >
             <option value="GET">GET</option>
             <option value="POST">POST</option>
@@ -155,47 +160,17 @@ export function MockEditor({
             <option value="OPTIONS">OPTIONS</option>
           </select>
           <input
-            className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 focus:outline-emerald-700"
+            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none  focus:outline-emerald-700"
             value={form.path}
             onChange={e => setForm({ ...form, path: e.target.value })}
+            onBlur={() => {
+              save();
+            }}
           />
         </div>
       )}
 
       <div className="mt-6 space-y-2">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-medium">Responses/Rules</h3>
-
-          <button
-            className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm"
-            onClick={async () => {
-              setIsLoadingNewRule(true);
-              const res = await fetch(`/api/admin/mocks/${mock.id}/rules`, {
-                method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({
-                  name: `New rule ${rules.length + 1}`,
-                  whenJson: '{}',
-                  status: 200,
-                  delayMs: 0,
-                  headersJson: '{"content-type":"application/json"}',
-                  bodyTemplate: '{"ok":true}',
-                  enabled: true,
-                }),
-              });
-              if (!res.ok) {
-                const err = await res.text().catch(() => '');
-                alert('Falha ao criar regra: ' + err);
-                return;
-              }
-              await loadDetails();
-              setIsLoadingNewRule(false);
-              onSaved();
-            }}
-          >
-            + New rule
-          </button>
-        </div>
         {isLoading ? (
           <Card>
             <div className="animate-pulse space-y-3 mb-3">
@@ -332,35 +307,71 @@ export function MockEditor({
               </div>
             )}
             {Boolean(rules?.length) && (
-              <div
-                className="h-6 relative"
-                onDragOver={e => {
-                  e.preventDefault();
-                  setDragOver(rules.length - 1);
-                  setDragPos('bottom');
-                }}
-                onDrop={async e => {
-                  const from = parseInt(
-                    e.dataTransfer.getData('text/plain'),
-                    10
-                  );
-                  if (Number.isNaN(from) || from === rules.length - 1) return;
-                  const arr = [...rules];
-                  const [moved] = arr.splice(from, 1);
-                  arr.push(moved);
-                  setRules(arr);
-                  await persistOrder(arr.map((x: any) => x.id));
-                  await loadDetails();
-                  onSaved();
-                  setDragFrom(null);
-                  setDragOver(null);
-                  setDragPos(null);
-                }}
-              >
-                {dragPos === 'bottom' && dragOver === rules.length - 1 && (
-                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 rounded" />
-                )}
-              </div>
+              <>
+                <div
+                  className="relative"
+                  onDragOver={e => {
+                    e.preventDefault();
+                    setDragOver(rules.length - 1);
+                    setDragPos('bottom');
+                  }}
+                  onDrop={async e => {
+                    const from = parseInt(
+                      e.dataTransfer.getData('text/plain'),
+                      10
+                    );
+                    if (Number.isNaN(from) || from === rules.length - 1) return;
+                    const arr = [...rules];
+                    const [moved] = arr.splice(from, 1);
+                    arr.push(moved);
+                    setRules(arr);
+                    await persistOrder(arr.map((x: any) => x.id));
+                    await loadDetails();
+                    onSaved();
+                    setDragFrom(null);
+                    setDragOver(null);
+                    setDragPos(null);
+                  }}
+                >
+                  {dragPos === 'bottom' && dragOver === rules.length - 1 && (
+                    <div className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 rounded" />
+                  )}
+                </div>
+                <div className="flex items-center mb-4">
+                  <button
+                    className="ml-auto bg-zinc-800 border border-zinc-700 rounded px-3 py-1 text-sm w-full h-10"
+                    onClick={async () => {
+                      setIsLoadingNewRule(true);
+                      const res = await fetch(
+                        `/api/admin/mocks/${mock.id}/rules`,
+                        {
+                          method: 'POST',
+                          headers: { 'content-type': 'application/json' },
+                          body: JSON.stringify({
+                            name: `New rule ${rules.length + 1}`,
+                            whenJson: '{}',
+                            status: 200,
+                            delayMs: 0,
+                            headersJson: '{"content-type":"application/json"}',
+                            bodyTemplate: '{"ok":true}',
+                            enabled: true,
+                          }),
+                        }
+                      );
+                      if (!res.ok) {
+                        const err = await res.text().catch(() => '');
+                        alert('Failed to create new rule: ' + err);
+                        return;
+                      }
+                      await loadDetails();
+                      setIsLoadingNewRule(false);
+                      onSaved();
+                    }}
+                  >
+                    + Add New rule
+                  </button>
+                </div>
+              </>
             )}
           </div>
         )}
