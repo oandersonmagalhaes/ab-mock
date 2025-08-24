@@ -1,14 +1,12 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { DIContainer } from '@/infrastructure/DIContainer';
+import { NextRequest } from 'next/server';
 
-export async function GET(
-  _: Request,
-  { params }: { params: Promise<{ id: string }> }
+const container = DIContainer.getInstance();
+const controller = container.getCollectionController();
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
 ) {
-  const { id } = await params;
-  const col = await prisma.collection.findUnique({
-    where: { id },
-  });
-  if (!col) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  return NextResponse.json(col);
+  return controller.updateCollection(req, params);
 }
