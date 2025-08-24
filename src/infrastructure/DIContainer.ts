@@ -4,6 +4,7 @@ import { PrismaMockRuleRepository } from '@/adapters/repositories/PrismaMockRule
 import { PrismaUserRepository } from '@/adapters/repositories/PrismaUserRepository';
 import { CollectionController } from '@/adapters/web/controllers/CollectionController';
 import { MockController } from '@/adapters/web/controllers/MockController';
+import { RuleController } from '@/adapters/web/controllers/RuleController';
 import { MockMatcher } from '@/domain/services/MockMatcher';
 import { PathMatcher } from '@/domain/services/PathMatcher';
 import { RuleEvaluator } from '@/domain/services/RuleEvaluator';
@@ -19,6 +20,11 @@ import { CreateMockRouteUseCase } from '@/use-cases/mock/CreateMockRouteUseCase'
 import { ProcessMockRequestUseCase } from '@/use-cases/mock/ProcessMockRequestUseCase';
 import { UpdateMockRouteUseCase } from '@/use-cases/mock/UpdateMockRouteUseCase';
 import { CreateMockRuleUseCase } from '@/use-cases/rule/CreateMockRuleUseCase';
+import { DeleteMockRuleUseCase } from '@/use-cases/rule/DeleteMockRuleUseCase';
+import { GetMockRulesUseCase } from '@/use-cases/rule/GetMockRulesUseCase';
+import { GetNextRuleOrderUseCase } from '@/use-cases/rule/GetNextRuleOrderUseCase';
+import { GetRuleByIdUseCase } from '@/use-cases/rule/GetRuleByIdUseCase';
+import { UpdateMockRuleUseCase } from '@/use-cases/rule/UpdateMockRuleUseCase';
 import { GenerateSwaggerUseCase } from '@/use-cases/swagger/GenerateSwaggerUseCase';
 import { PrismaClient } from '@prisma/client';
 
@@ -45,8 +51,15 @@ export class DIContainer {
   private createMockRuleUseCase: CreateMockRuleUseCase | undefined;
   private generateSwaggerUseCase: GenerateSwaggerUseCase | undefined;
 
+  private getMockRulesUseCase: GetMockRulesUseCase | undefined;
+  private getRuleByIdUseCase: GetRuleByIdUseCase | undefined;
+  private updateMockRuleUseCase: UpdateMockRuleUseCase | undefined;
+  private deleteMockRuleUseCase: DeleteMockRuleUseCase | undefined;
+  private getNextRuleOrderUseCase: GetNextRuleOrderUseCase | undefined;
+
   private collectionController: CollectionController | undefined;
   private mockController: MockController | undefined;
+  private ruleController: RuleController | undefined;
 
   private constructor() {
     this.initializeDependencies();
@@ -109,6 +122,30 @@ export class DIContainer {
       this.mockRuleRepository
     );
 
+    this.getMockRulesUseCase = new GetMockRulesUseCase(
+      this.mockRuleRepository,
+      this.mockRouteRepository,
+      this.collectionRepository
+    );
+    this.getRuleByIdUseCase = new GetRuleByIdUseCase(
+      this.mockRuleRepository,
+      this.mockRouteRepository,
+      this.collectionRepository
+    );
+    this.updateMockRuleUseCase = new UpdateMockRuleUseCase(
+      this.mockRuleRepository,
+      this.mockRouteRepository,
+      this.collectionRepository
+    );
+    this.deleteMockRuleUseCase = new DeleteMockRuleUseCase(
+      this.mockRuleRepository,
+      this.mockRouteRepository,
+      this.collectionRepository
+    );
+    this.getNextRuleOrderUseCase = new GetNextRuleOrderUseCase(
+      this.mockRuleRepository
+    );
+
     this.collectionController = new CollectionController(
       this.createCollectionUseCase,
       this.getUserCollectionsUseCase,
@@ -122,6 +159,15 @@ export class DIContainer {
       this.processMockRequestUseCase,
       this.createMockRuleUseCase
     );
+
+    this.ruleController = new RuleController(
+      this.getMockRulesUseCase,
+      this.getRuleByIdUseCase,
+      this.createMockRuleUseCase,
+      this.updateMockRuleUseCase,
+      this.deleteMockRuleUseCase,
+      this.getNextRuleOrderUseCase
+    );
   }
 
   public getCollectionController(): CollectionController {
@@ -130,6 +176,10 @@ export class DIContainer {
 
   public getMockController(): MockController {
     return this.mockController as MockController;
+  }
+
+  public getRuleController(): RuleController {
+    return this.ruleController as RuleController;
   }
 
   public getPrisma(): PrismaClient {
