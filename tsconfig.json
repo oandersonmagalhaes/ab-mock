@@ -15,6 +15,8 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
+      "@/components/*": ["./src/components/*"],
+      "@/lib/*": ["./src/lib/*"],
       "@/domain/*": ["./src/domain/*"],
       "@/ports/*": ["./src/ports/*"],
       "@/adapters/*": ["./src/adapters/*"],
