@@ -46,6 +46,8 @@ export class PrismaMockRouteRepository implements MockRouteRepository {
         enabled: route.enabled,
         version: route.version,
         updatedAt: route.updatedAt,
+        method: route.method,
+        path: route.path,
       },
     });
     return this.mapToDomain(updated);
