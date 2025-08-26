@@ -6,9 +6,9 @@ const controller = container.getMockController();
 
 export async function ALL(
   req: NextRequest,
-  { params }: { params: { slug: string[] } }
+  { params }: { params: Promise<{ mockId: string; path: string[] }> }
 ) {
-  return controller.processMockRequest(req, params);
+  return controller.processMockRequest(req, { params });
 }
 
 export const GET = ALL;
