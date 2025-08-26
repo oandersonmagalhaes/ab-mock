@@ -1,22 +1,42 @@
+import { NextAuthAdapter } from '@/adapters/external/NextAuthAdapter';
+import { HttpProxyService } from '@/adapters/external/HttpProxyService';
+import { PrismaAccountRepository } from '@/adapters/repositories/PrismaAccountRepository';
 import { PrismaCollectionRepository } from '@/adapters/repositories/PrismaCollectionRepository';
 import { PrismaMockRouteRepository } from '@/adapters/repositories/PrismaMockRouteRepository';
 import { PrismaMockRuleRepository } from '@/adapters/repositories/PrismaMockRuleRepository';
+import { PrismaSessionRepository } from '@/adapters/repositories/PrismaSessionRepository';
 import { PrismaUserRepository } from '@/adapters/repositories/PrismaUserRepository';
+import { AuthController } from '@/adapters/web/controllers/AuthController';
 import { CollectionController } from '@/adapters/web/controllers/CollectionController';
 import { MockController } from '@/adapters/web/controllers/MockController';
 import { RuleController } from '@/adapters/web/controllers/RuleController';
+import { AuthorizationHelper } from '@/adapters/web/helpers/AuthorizationHelper';
+import { AuthMiddleware } from '@/adapters/web/middleware/AuthMiddleware';
+import { AuthenticationService } from '@/domain/services/AuthenticationService';
 import { MockMatcher } from '@/domain/services/MockMatcher';
 import { PathMatcher } from '@/domain/services/PathMatcher';
+import { ProxyService } from '@/domain/services/ProxyService';
+import { ProviderConfigurationService } from '@/domain/services/ProviderConfigurationService';
 import { RuleEvaluator } from '@/domain/services/RuleEvaluator';
 import { TemplateRenderer } from '@/domain/services/TemplateRenderer';
+import { AccountRepository } from '@/ports/repositories/AccountRepository';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
 import { MockRuleRepository } from '@/ports/repositories/MockRuleRepository';
+import { SessionRepository } from '@/ports/repositories/SessionRepository';
 import { UserRepository } from '@/ports/repositories/UserRepository';
+import { AuthorizeUserUseCase } from '@/use-cases/auth/AuthorizeUserUseCase';
+import { GetAvailableProvidersUseCase } from '@/use-cases/auth/GetAvailableProvidersUseCase';
+import { GetSessionUseCase } from '@/use-cases/auth/GetSessionUseCase';
+import { SignInWithProviderUseCase } from '@/use-cases/auth/SignInWithProviderUseCase';
+import { SignOutUseCase } from '@/use-cases/auth/SignOutUseCase';
 import { CreateCollectionUseCase } from '@/use-cases/collection/CreateCollectionUseCase';
+import { GetCollectionByIdUseCase } from '@/use-cases/collection/GetCollectionByIdUseCase';
 import { GetUserCollectionsUseCase } from '@/use-cases/collection/GetUserCollectionsUseCase';
 import { UpdateCollectionUseCase } from '@/use-cases/collection/UpdateCollectionUseCase';
 import { CreateMockRouteUseCase } from '@/use-cases/mock/CreateMockRouteUseCase';
+import { GetMockRouteByIdUseCase } from '@/use-cases/mock/GetMockRouteByIdUseCase';
+import { GetMockRoutesUseCase } from '@/use-cases/mock/GetMockRoutesUseCase';
 import { ProcessMockRequestUseCase } from '@/use-cases/mock/ProcessMockRequestUseCase';
 import { UpdateMockRouteUseCase } from '@/use-cases/mock/UpdateMockRouteUseCase';
 import { CreateMockRuleUseCase } from '@/use-cases/rule/CreateMockRuleUseCase';
@@ -36,16 +56,26 @@ export class DIContainer {
   private collectionRepository: CollectionRepository | undefined;
   private mockRouteRepository: MockRouteRepository | undefined;
   private mockRuleRepository: MockRuleRepository | undefined;
+  private accountRepository: AccountRepository | undefined;
+  private sessionRepository: SessionRepository | undefined;
 
   private pathMatcher: PathMatcher | undefined;
   private templateRenderer: TemplateRenderer | undefined;
   private ruleEvaluator: RuleEvaluator | undefined;
   private mockMatcher: MockMatcher | undefined;
+  private proxyService: ProxyService | undefined;
+  private authenticationService: AuthenticationService | undefined;
+  private providerConfigurationService:
+    | ProviderConfigurationService
+    | undefined;
 
+  private getCollectionByIdUseCase: GetCollectionByIdUseCase | undefined;
   private createCollectionUseCase: CreateCollectionUseCase | undefined;
   private getUserCollectionsUseCase: GetUserCollectionsUseCase | undefined;
   private updateCollectionUseCase: UpdateCollectionUseCase | undefined;
   private createMockRouteUseCase: CreateMockRouteUseCase | undefined;
+  private getMockRouteByIdUseCase: GetMockRouteByIdUseCase | undefined;
+  private getMockRoutesUseCase: GetMockRoutesUseCase | undefined;
   private updateMockRouteUseCase: UpdateMockRouteUseCase | undefined;
   private processMockRequestUseCase: ProcessMockRequestUseCase | undefined;
   private createMockRuleUseCase: CreateMockRuleUseCase | undefined;
@@ -57,9 +87,23 @@ export class DIContainer {
   private deleteMockRuleUseCase: DeleteMockRuleUseCase | undefined;
   private getNextRuleOrderUseCase: GetNextRuleOrderUseCase | undefined;
 
+  private signInWithProviderUseCase: SignInWithProviderUseCase | undefined;
+  private getSessionUseCase: GetSessionUseCase | undefined;
+  private signOutUseCase: SignOutUseCase | undefined;
+  private getAvailableProvidersUseCase:
+    | GetAvailableProvidersUseCase
+    | undefined;
+  private authorizeUserUseCase: AuthorizeUserUseCase | undefined;
+
   private collectionController: CollectionController | undefined;
   private mockController: MockController | undefined;
   private ruleController: RuleController | undefined;
+
+  private nextAuthAdapter: NextAuthAdapter | undefined;
+  private authController: AuthController | undefined;
+  private authMiddleware: AuthMiddleware | undefined;
+
+  private authorizationHelper: AuthorizationHelper | undefined;
 
   private constructor() {
     this.initializeDependencies();
@@ -79,14 +123,25 @@ export class DIContainer {
     this.collectionRepository = new PrismaCollectionRepository(this.prisma);
     this.mockRouteRepository = new PrismaMockRouteRepository(this.prisma);
     this.mockRuleRepository = new PrismaMockRuleRepository(this.prisma);
+    this.accountRepository = new PrismaAccountRepository(this.prisma);
+    this.sessionRepository = new PrismaSessionRepository(this.prisma);
 
     this.pathMatcher = new PathMatcher();
     this.templateRenderer = new TemplateRenderer();
     this.ruleEvaluator = new RuleEvaluator();
     this.mockMatcher = new MockMatcher(this.pathMatcher, this.ruleEvaluator);
+    this.proxyService = new HttpProxyService();
+    this.providerConfigurationService = new ProviderConfigurationService();
+    this.authenticationService = new AuthenticationService(
+      this.userRepository,
+      this.accountRepository,
+      this.sessionRepository
+    );
 
     this.createCollectionUseCase = new CreateCollectionUseCase(
-      this.collectionRepository
+      this.collectionRepository,
+      this.mockRouteRepository,
+      this.mockRuleRepository
     );
     this.getUserCollectionsUseCase = new GetUserCollectionsUseCase(
       this.collectionRepository
@@ -94,8 +149,20 @@ export class DIContainer {
     this.updateCollectionUseCase = new UpdateCollectionUseCase(
       this.collectionRepository
     );
+    this.getCollectionByIdUseCase = new GetCollectionByIdUseCase(
+      this.collectionRepository
+    );
 
     this.createMockRouteUseCase = new CreateMockRouteUseCase(
+      this.mockRouteRepository,
+      this.collectionRepository,
+      this.mockRuleRepository
+    );
+    this.getMockRouteByIdUseCase = new GetMockRouteByIdUseCase(
+      this.mockRouteRepository,
+      this.collectionRepository
+    );
+    this.getMockRoutesUseCase = new GetMockRoutesUseCase(
       this.mockRouteRepository,
       this.collectionRepository
     );
@@ -107,7 +174,8 @@ export class DIContainer {
       this.mockRouteRepository,
       this.mockRuleRepository,
       this.mockMatcher,
-      this.templateRenderer
+      this.templateRenderer,
+      this.proxyService
     );
 
     this.createMockRuleUseCase = new CreateMockRuleUseCase(
@@ -146,18 +214,59 @@ export class DIContainer {
       this.mockRuleRepository
     );
 
-    this.collectionController = new CollectionController(
-      this.createCollectionUseCase,
-      this.getUserCollectionsUseCase,
-      this.updateCollectionUseCase,
-      this.generateSwaggerUseCase
+    this.signInWithProviderUseCase = new SignInWithProviderUseCase(
+      this.authenticationService,
+      this.providerConfigurationService
+    );
+
+    this.getSessionUseCase = new GetSessionUseCase(
+      this.sessionRepository,
+      this.userRepository
+    );
+
+    this.signOutUseCase = new SignOutUseCase(this.sessionRepository);
+
+    this.getAvailableProvidersUseCase = new GetAvailableProvidersUseCase(
+      this.providerConfigurationService
+    );
+
+    this.authorizeUserUseCase = new AuthorizeUserUseCase(
+      this.sessionRepository,
+      this.userRepository,
+      this.collectionRepository
+    );
+
+    this.nextAuthAdapter = new NextAuthAdapter(
+      this.prisma,
+      this.providerConfigurationService,
+      this.authenticationService
+    );
+
+    this.authController = new AuthController(
+      this.signInWithProviderUseCase,
+      this.getSessionUseCase,
+      this.signOutUseCase,
+      this.getAvailableProvidersUseCase,
+      this.authorizeUserUseCase
+    );
+
+    this.authMiddleware = new AuthMiddleware(
+      this.authorizeUserUseCase,
+      this.nextAuthAdapter
+    );
+
+    this.authorizationHelper = new AuthorizationHelper(
+      this.authController as AuthController
     );
 
     this.mockController = new MockController(
       this.createMockRouteUseCase,
+      this.getMockRouteByIdUseCase,
+      this.getMockRoutesUseCase,
       this.updateMockRouteUseCase,
       this.processMockRequestUseCase,
-      this.createMockRuleUseCase
+      this.createMockRuleUseCase,
+      this.authorizationHelper
     );
 
     this.ruleController = new RuleController(
@@ -166,7 +275,17 @@ export class DIContainer {
       this.createMockRuleUseCase,
       this.updateMockRuleUseCase,
       this.deleteMockRuleUseCase,
-      this.getNextRuleOrderUseCase
+      this.getNextRuleOrderUseCase,
+      this.authorizationHelper
+    );
+
+    this.collectionController = new CollectionController(
+      this.getCollectionByIdUseCase,
+      this.createCollectionUseCase,
+      this.getUserCollectionsUseCase,
+      this.updateCollectionUseCase,
+      this.generateSwaggerUseCase,
+      this.authorizationHelper
     );
   }
 
@@ -180,6 +299,18 @@ export class DIContainer {
 
   public getRuleController(): RuleController {
     return this.ruleController as RuleController;
+  }
+
+  public getAuthController(): AuthController {
+    return this.authController as AuthController;
+  }
+
+  public getAuthMiddleware(): AuthMiddleware {
+    return this.authMiddleware as AuthMiddleware;
+  }
+
+  public getNextAuthAdapter(): NextAuthAdapter {
+    return this.nextAuthAdapter as NextAuthAdapter;
   }
 
   public getPrisma(): PrismaClient {
