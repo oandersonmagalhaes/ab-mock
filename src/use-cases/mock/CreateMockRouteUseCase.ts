@@ -1,11 +1,15 @@
 import { MockRoute } from '@/domain/entities/MockRoute';
+import { MockRule } from '@/domain/entities/MockRule';
+import { NotFoundError, UnauthorizedError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
+import { MockRuleRepository } from '@/ports/repositories/MockRuleRepository';
 
 export class CreateMockRouteUseCase {
   constructor(
     private mockRouteRepository: MockRouteRepository,
-    private collectionRepository: CollectionRepository
+    private collectionRepository: CollectionRepository,
+    private mockRuleRepository: MockRuleRepository
   ) {}
 
   async execute(
@@ -25,11 +29,13 @@ export class CreateMockRouteUseCase {
       data.collectionId
     );
     if (!collection) {
-      throw new Error('Collection not found');
+      throw new NotFoundError('Collection not found');
     }
 
     if (collection.ownerId !== userId) {
-      throw new Error('Not authorized to create mocks in this collection');
+      throw new UnauthorizedError(
+        'Not authorized to create mocks in this collection'
+      );
     }
 
     const route = MockRoute.create({
@@ -37,10 +43,32 @@ export class CreateMockRouteUseCase {
       ...data,
     });
 
-    return this.mockRouteRepository.create(route);
+    const createdRoute = await this.mockRouteRepository.create(route);
+    // Create a default rule for the mock route
+    const defaultRule = MockRule.create({
+      id: this.generateRuleId(),
+      routeId: createdRoute.id,
+      name: 'Default Rule',
+      order: 0,
+      enabled: true,
+      whenJson: '{}',
+      status: data.status ?? 200,
+      delayMs: data.delayMs ?? 0,
+      headersJson: data.headersJson ?? '{"content-type":"application/json"}',
+      bodyTemplate: data.bodyTemplate ?? '{"message":"Success"}',
+      proxyEnabled: false,
+    });
+
+    await this.mockRuleRepository.create(defaultRule);
+
+    return createdRoute;
   }
 
   private generateId(): string {
-    return 'route_' + Math.random().toString(36).substring(2, 15);
+    return crypto.randomUUID();
+  }
+
+  private generateRuleId(): string {
+    return crypto.randomUUID();
   }
 }

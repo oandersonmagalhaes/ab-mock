@@ -1,4 +1,5 @@
 import { MockRoute } from '@/domain/entities/MockRoute';
+import { NotFoundError, UnauthorizedError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
 
@@ -16,19 +17,21 @@ export class UpdateMockRouteUseCase {
       headersJson?: string;
       bodyTemplate?: string;
       enabled?: boolean;
+      path?: string;
+      method?: string;
     },
     userId: string
   ): Promise<MockRoute> {
     const route = await this.mockRouteRepository.findById(id);
     if (!route) {
-      throw new Error('Mock route not found');
+      throw new NotFoundError('Mock route not found');
     }
 
     const collection = await this.collectionRepository.findById(
       route.collectionId
     );
     if (!collection || collection.ownerId !== userId) {
-      throw new Error('Not authorized to update this mock');
+      throw new UnauthorizedError('Not authorized to update this mock');
     }
 
     const updatedRoute = route.updateConfiguration(data);
