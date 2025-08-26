@@ -44,12 +44,14 @@ export class MockRoute {
     headersJson?: string;
     bodyTemplate?: string;
     enabled?: boolean;
+    path?: string;
+    method?: string;
   }): MockRoute {
     return new MockRoute(
       this.id,
       this.collectionId,
-      this.method,
-      this.path,
+      data.method ?? this.method,
+      data.path ?? this.path,
       data.status ?? this.status,
       data.delayMs ?? this.delayMs,
       data.headersJson ?? this.headersJson,
