@@ -26,6 +26,7 @@ export function MockEditor({
   const [dragPos, setDragPos] = useState<'top' | 'bottom' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNewRule, setIsLoadingNewRule] = useState(false);
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
 
   function setNiceDragImage(e: React.DragEvent) {
     const node = (e.currentTarget as HTMLElement).cloneNode(
@@ -65,11 +66,21 @@ export function MockEditor({
     if (res.ok) {
       const data = await res.json();
       setForm(data);
-      setRules(data.rules || []);
+      const rules = await fetch(`/api/admin/mocks/${mock.id}/rules`, {
+        cache: 'no-store',
+      });
+      if (rules.ok) {
+        const rulesData = await rules.json();
+        setRules(rulesData);
+      }
       setEtag(res.headers.get('etag') || undefined);
     } else {
+      if (res.status === 401 || res.status === 403) {
+        setIsUnauthorized(true);
+      } else {
+        alert('Failed to load mock details: ' + res.statusText);
+      }
       setForm(mock);
-      setRules(mock.rules || []);
     }
   };
 
@@ -102,7 +113,7 @@ export function MockEditor({
       setIsSaving(false);
       return;
     }
-
+    console.log(JSON.stringify(form));
     const res = await fetch(`/api/admin/mocks/${mock.id}`, {
       method: 'PATCH',
       headers: {
@@ -130,7 +141,9 @@ export function MockEditor({
     if (res.ok) onDeleted();
   };
 
-  return (
+  return isUnauthorized ? (
+    <div>You are not authorized to view this mock.</div>
+  ) : (
     <div className="space-y-3">
       {isLoading ? (
         <div className="animate-pulse space-y-3 mb-3">
