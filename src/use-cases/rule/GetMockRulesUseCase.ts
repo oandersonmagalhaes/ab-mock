@@ -20,7 +20,11 @@ export class GetMockRulesUseCase {
       const collection = await this.collectionRepository.findById(
         mockRoute.collectionId
       );
-      if (!collection || collection.ownerId !== userId) {
+      if (!collection) {
+        throw new Error('Collection not found');
+      }
+
+      if (collection.ownerId !== userId && collection.isPrivate) {
         throw new Error('Not authorized to view rules for this mock');
       }
     }

@@ -1,4 +1,5 @@
 import { MockRule } from '@/domain/entities/MockRule';
+import { NotFoundError, UnauthorizedError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
 import { MockRuleRepository } from '@/ports/repositories/MockRuleRepository';
@@ -28,14 +29,16 @@ export class CreateMockRuleUseCase {
   ): Promise<MockRule> {
     const route = await this.mockRouteRepository.findById(data.routeId);
     if (!route) {
-      throw new Error('Route not found');
+      throw new NotFoundError('Route not found');
     }
 
     const collection = await this.collectionRepository.findById(
       route.collectionId
     );
     if (!collection || collection.ownerId !== userId) {
-      throw new Error('Not authorized to create rules for this route');
+      throw new UnauthorizedError(
+        'Not authorized to create rules for this route'
+      );
     }
 
     const rule = MockRule.create({
@@ -47,6 +50,6 @@ export class CreateMockRuleUseCase {
   }
 
   private generateId(): string {
-    return 'rule_' + Math.random().toString(36).substring(2, 15);
+    return crypto.randomUUID();
   }
 }
