@@ -1,4 +1,5 @@
 import { MockRule } from '@/domain/entities/MockRule';
+import { DomainError } from '@/domain/errors';
 import { CreateMockRuleUseCase } from '@/use-cases/rule/CreateMockRuleUseCase';
 import { DeleteMockRuleUseCase } from '@/use-cases/rule/DeleteMockRuleUseCase';
 import { GetMockRulesUseCase } from '@/use-cases/rule/GetMockRulesUseCase';
@@ -6,6 +7,7 @@ import { GetNextRuleOrderUseCase } from '@/use-cases/rule/GetNextRuleOrderUseCas
 import { GetRuleByIdUseCase } from '@/use-cases/rule/GetRuleByIdUseCase';
 import { UpdateMockRuleUseCase } from '@/use-cases/rule/UpdateMockRuleUseCase';
 import { NextRequest, NextResponse } from 'next/server';
+import { AuthorizationHelper } from '../helpers/AuthorizationHelper';
 
 export class RuleController {
   constructor(
@@ -14,16 +16,22 @@ export class RuleController {
     private createMockRuleUseCase: CreateMockRuleUseCase,
     private updateMockRuleUseCase: UpdateMockRuleUseCase,
     private deleteMockRuleUseCase: DeleteMockRuleUseCase,
-    private getNextRuleOrderUseCase: GetNextRuleOrderUseCase
+    private getNextRuleOrderUseCase: GetNextRuleOrderUseCase,
+    private authorizationHelper: AuthorizationHelper
   ) {}
 
   async getMockRules(
     req: NextRequest,
-    params: { id: string }
+    { params }: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
-      const rules = await this.getMockRulesUseCase.execute(params.id, userId);
+      const { id } = await params;
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'rule',
+        'read'
+      );
+      const rules = await this.getMockRulesUseCase.execute(id, user.id);
 
       const rulesResponse = rules.map((rule: MockRule) => ({
         id: rule.id,
@@ -50,18 +58,23 @@ export class RuleController {
 
   async createMockRule(
     req: NextRequest,
-    params: { id: string }
+    { params }: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
+      const { id } = await params;
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'rule',
+        'create'
+      );
       const body = await req.json();
 
       const order =
-        body.order ?? (await this.getNextRuleOrderUseCase.execute(params.id));
+        body.order ?? (await this.getNextRuleOrderUseCase.execute(id));
 
       const rule = await this.createMockRuleUseCase.execute(
         {
-          routeId: params.id,
+          routeId: id,
           name: body.name || '',
           order,
           enabled: body.enabled ?? true,
@@ -73,7 +86,7 @@ export class RuleController {
           proxyURL: body.proxyURL,
           proxyEnabled: body.proxyEnabled ?? false,
         },
-        userId
+        user.id
       );
 
       const ruleResponse = {
@@ -104,8 +117,15 @@ export class RuleController {
     params: { ruleId: string }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
-      const rule = await this.getRuleByIdUseCase.execute(params.ruleId, userId);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'rule',
+        'read'
+      );
+      const rule = await this.getRuleByIdUseCase.execute(
+        params.ruleId,
+        user.id
+      );
 
       const ruleResponse = {
         id: rule.id,
@@ -135,7 +155,11 @@ export class RuleController {
     params: { ruleId: string }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'rule',
+        'update'
+      );
       const body = await req.json();
 
       const rule = await this.updateMockRuleUseCase.execute(
@@ -152,7 +176,7 @@ export class RuleController {
           proxyURL: body.proxyURL,
           proxyEnabled: body.proxyEnabled,
         },
-        userId
+        user.id
       );
 
       const ruleResponse = {
@@ -183,8 +207,12 @@ export class RuleController {
     params: { ruleId: string }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
-      await this.deleteMockRuleUseCase.execute(params.ruleId, userId);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'rule',
+        'delete'
+      );
+      await this.deleteMockRuleUseCase.execute(params.ruleId, user.id);
 
       return NextResponse.json({ ok: true });
     } catch (error) {
@@ -192,15 +220,13 @@ export class RuleController {
     }
   }
 
-  private extractUserId(req: NextRequest): string {
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader) {
-      throw new Error('Unauthorized');
-    }
-    return 'user-id';
-  }
-
   private handleError(error: unknown): NextResponse {
+    if (error instanceof DomainError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.statusCode }
+      );
+    }
     if (error instanceof Error) {
       if (error.message.includes('not found')) {
         return NextResponse.json({ error: 'not found' }, { status: 404 });

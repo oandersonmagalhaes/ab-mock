@@ -1,21 +1,32 @@
 import { MockRequest } from '@/domain/value-objects/MatchResult';
+import { DomainError } from '@/domain/errors';
 import { CreateMockRouteUseCase } from '@/use-cases/mock/CreateMockRouteUseCase';
+import { GetMockRouteByIdUseCase } from '@/use-cases/mock/GetMockRouteByIdUseCase';
+import { GetMockRoutesUseCase } from '@/use-cases/mock/GetMockRoutesUseCase';
 import { ProcessMockRequestUseCase } from '@/use-cases/mock/ProcessMockRequestUseCase';
 import { UpdateMockRouteUseCase } from '@/use-cases/mock/UpdateMockRouteUseCase';
 import { CreateMockRuleUseCase } from '@/use-cases/rule/CreateMockRuleUseCase';
 import { NextRequest, NextResponse } from 'next/server';
+import { AuthorizationHelper } from '../helpers/AuthorizationHelper';
 
 export class MockController {
   constructor(
     private createMockRouteUseCase: CreateMockRouteUseCase,
+    private getMockRouteByIdUseCase: GetMockRouteByIdUseCase,
+    private getMockRoutesUseCase: GetMockRoutesUseCase,
     private updateMockRouteUseCase: UpdateMockRouteUseCase,
     private processMockRequestUseCase: ProcessMockRequestUseCase,
-    private createMockRuleUseCase: CreateMockRuleUseCase
+    private createMockRuleUseCase: CreateMockRuleUseCase,
+    private authorizationHelper: AuthorizationHelper
   ) {}
 
   async createMockRoute(req: NextRequest): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'create'
+      );
       const body = await req.json();
 
       const route = await this.createMockRouteUseCase.execute(
@@ -29,7 +40,7 @@ export class MockController {
           bodyTemplate: body.bodyTemplate,
           enabled: body.enabled,
         },
-        userId
+        user.id
       );
 
       return NextResponse.json(route, { status: 201 });
@@ -38,24 +49,113 @@ export class MockController {
     }
   }
 
-  async updateMockRoute(
+  async getMockRoutes(req: NextRequest): Promise<NextResponse> {
+    try {
+      const url = new URL(req.url);
+      const collectionId = url.searchParams.get('collection');
+
+      if (!collectionId) {
+        return NextResponse.json(
+          { error: 'collection_required' },
+          { status: 400 }
+        );
+      }
+
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'read'
+      );
+      const routes = await this.getMockRoutesUseCase.execute(
+        collectionId,
+        user.id
+      );
+
+      const routesResponse = routes.map(route => ({
+        id: route.id,
+        collectionId: route.collectionId,
+        method: route.method,
+        path: route.path,
+        status: route.status,
+        delayMs: route.delayMs,
+        headersJson: route.headersJson,
+        bodyTemplate: route.bodyTemplate,
+        enabled: route.enabled,
+        version: route.version,
+        createdAt: route.createdAt.toISOString(),
+        updatedAt: route.updatedAt.toISOString(),
+      }));
+
+      return NextResponse.json(routesResponse);
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async getMockRouteById(
     req: NextRequest,
-    params: { id: string }
+    { params }: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
-      const body = await req.json();
+      const { id } = await params;
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'read'
+      );
+      const route = await this.getMockRouteByIdUseCase.execute(id, user.id);
 
+      if (!route) {
+        return NextResponse.json({ error: 'not found' }, { status: 404 });
+      }
+
+      const routeResponse = {
+        id: route.id,
+        collectionId: route.collectionId,
+        method: route.method,
+        path: route.path,
+        status: route.status,
+        delayMs: route.delayMs,
+        headersJson: route.headersJson,
+        bodyTemplate: route.bodyTemplate,
+        enabled: route.enabled,
+        version: route.version,
+        createdAt: route.createdAt.toISOString(),
+        updatedAt: route.updatedAt.toISOString(),
+      };
+
+      const response = NextResponse.json(routeResponse);
+      response.headers.set('ETag', `"${route.version}"`);
+      return response;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async updateMockRoute(
+    req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+  ): Promise<NextResponse> {
+    try {
+      const { id } = await params;
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'update'
+      );
+      const body = await req.json();
       const route = await this.updateMockRouteUseCase.execute(
-        params.id,
+        id,
         {
+          method: body.method,
+          path: body.path,
           status: body.status,
           delayMs: body.delayMs,
           headersJson: body.headersJson,
           bodyTemplate: body.bodyTemplate,
           enabled: body.enabled,
         },
-        userId
+        user.id
       );
 
       return NextResponse.json(route);
@@ -66,19 +166,24 @@ export class MockController {
 
   async processMockRequest(
     req: NextRequest,
-    params: { slug: string[] }
+    { params }: { params: Promise<{ mockId: string; path: string[] }> }
   ): Promise<NextResponse> {
     try {
+      // Await params to comply with Next.js App Router requirements
+      const resolvedParams = await params;
+
       const mockRequest = MockRequest.create({
         method: req.method,
-        path: '/' + params.slug.join('/'),
+        path: '/' + (resolvedParams.path?.join('/') || ''),
         headers: this.extractHeaders(req),
         body: await this.extractBody(req),
         query: this.extractQuery(req),
       });
 
-      const response =
-        await this.processMockRequestUseCase.execute(mockRequest);
+      const response = await this.processMockRequestUseCase.execute(
+        mockRequest,
+        resolvedParams.mockId
+      );
 
       if (!response) {
         return NextResponse.json(
@@ -107,7 +212,11 @@ export class MockController {
 
   async createMockRule(req: NextRequest): Promise<NextResponse> {
     try {
-      const userId = this.extractUserId(req);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'create'
+      );
       const body = await req.json();
 
       const rule = await this.createMockRuleUseCase.execute(
@@ -124,18 +233,13 @@ export class MockController {
           proxyURL: body.proxyURL,
           proxyEnabled: body.proxyEnabled,
         },
-        userId
+        user.id
       );
 
       return NextResponse.json(rule, { status: 201 });
     } catch (error) {
       return this.handleError(error);
     }
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  private extractUserId(req: NextRequest): string {
-    return 'user-id';
   }
 
   private extractHeaders(req: NextRequest): Record<string, string> {
@@ -171,6 +275,12 @@ export class MockController {
   }
 
   private handleError(error: unknown): NextResponse {
+    if (error instanceof DomainError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.statusCode }
+      );
+    }
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
