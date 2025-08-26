@@ -31,11 +31,11 @@ export class MockMatcher {
 
       // Find matching rule for this route
       const routeRules = rules
-        .filter(r => r.routeId === route.id)
+        .filter(r => r.routeId === route.id && r.enabled)
         .sort((a, b) => a.order - b.order);
 
       const matchingRule = routeRules.find(rule =>
-        this.ruleEvaluator.evaluate(rule, request)
+        this.ruleEvaluator.evaluate(rule, request, matchResult.params)
       );
 
       return {

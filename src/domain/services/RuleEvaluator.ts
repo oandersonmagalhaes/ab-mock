@@ -1,67 +1,26 @@
 import { MockRule } from '../entities/MockRule';
 import { MockRequest } from '../value-objects/MatchResult';
+import { matchWhen } from '@/lib/conditions';
 
 export class RuleEvaluator {
-  evaluate(rule: MockRule, request: MockRequest): boolean {
+  evaluate(
+    rule: MockRule,
+    request: MockRequest,
+    params: Record<string, string> = {}
+  ): boolean {
     if (!rule.enabled) {
       return false;
     }
 
-    try {
-      const conditions = JSON.parse(rule.whenJson);
-      return this.evaluateConditions(conditions, request);
-    } catch {
-      // If rule conditions are invalid, consider it as not matching
-      return false;
-    }
-  }
+    const context = {
+      params,
+      query: request.query || {},
+      headers: request.headers,
+      body: request.body,
+    };
 
-  private evaluateConditions(conditions: any, request: MockRequest): boolean {
-    // Empty conditions match everything
-    if (!conditions || Object.keys(conditions).length === 0) {
-      return true;
-    }
+    const result = matchWhen(rule.whenJson, context);
 
-    // Evaluate header conditions
-    if (conditions.headers) {
-      for (const [headerName, expectedValue] of Object.entries(
-        conditions.headers
-      )) {
-        const actualValue = request.headers[headerName.toLowerCase()];
-        if (actualValue !== expectedValue) {
-          return false;
-        }
-      }
-    }
-
-    // Evaluate query conditions
-    if (conditions.query) {
-      for (const [queryParam, expectedValue] of Object.entries(
-        conditions.query
-      )) {
-        const actualValue = request.query?.[queryParam];
-        if (actualValue !== expectedValue) {
-          return false;
-        }
-      }
-    }
-
-    // Evaluate body conditions (simple equality check)
-    if (conditions.body) {
-      const requestBodyStr =
-        typeof request.body === 'string'
-          ? request.body
-          : JSON.stringify(request.body);
-      const expectedBodyStr =
-        typeof conditions.body === 'string'
-          ? conditions.body
-          : JSON.stringify(conditions.body);
-
-      if (requestBodyStr !== expectedBodyStr) {
-        return false;
-      }
-    }
-
-    return true;
+    return result;
   }
 }
