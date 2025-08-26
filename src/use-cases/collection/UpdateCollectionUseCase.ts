@@ -1,4 +1,5 @@
 import { Collection } from '@/domain/entities/Collection';
+import { NotFoundError, UnauthorizedError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 
 export class UpdateCollectionUseCase {
@@ -14,11 +15,11 @@ export class UpdateCollectionUseCase {
   ): Promise<Collection> {
     const collection = await this.collectionRepository.findById(id);
     if (!collection) {
-      throw new Error('Collection not found');
+      throw new NotFoundError('Collection not found');
     }
 
     if (collection.ownerId !== userId) {
-      throw new Error('Not authorized to update this collection');
+      throw new UnauthorizedError('Not authorized to update this collection');
     }
 
     const updatedCollection = collection.updateDetails(
