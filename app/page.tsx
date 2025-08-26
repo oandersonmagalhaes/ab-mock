@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import CollectionCard from '@/components/CollectionCard';
+import { useRouter } from 'next/navigation';
 import Dialog from '@/components/Dialog';
 import Loading from '@/components/Loading';
-import { FiGlobe, FiLock } from 'react-icons/fi';
+import { FiAlertTriangle, FiGlobe, FiLock } from 'react-icons/fi';
 import Link from 'next/link';
+import CollectionCard from '@/components/CollectionCard';
 
 type Collection = {
   id: string;
@@ -16,16 +17,26 @@ type Collection = {
 };
 
 export default function Home() {
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [list, setList] = useState<Collection[]>([]);
   const [form, setForm] = useState({ name: '', slug: '', imageUrl: '' });
+  const [error, setError] = useState<string | null>(null);
   const [isNewCollectionDialogOpen, setIsNewCollectionDialogOpen] =
     useState(false);
 
   const load = async () => {
     setIsLoading(true);
-    const res = await fetch('/api/admin/collections', { cache: 'no-store' });
-    setList(await res.json());
+    const res = await fetch('/api/admin/collections', {
+      cache: 'no-store',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      setList(await res.json());
+    } else {
+      console.error('Failed to load collections:', res.status, res.statusText);
+      setList([]);
+    }
     setIsLoading(false);
   };
   useEffect(() => {
@@ -34,16 +45,23 @@ export default function Home() {
 
   const create = async () => {
     if (!form.name || !form.slug) return alert('Name and slug are required');
-    setIsLoading(true);
-    setIsNewCollectionDialogOpen(false);
+    setError(null);
     const res = await fetch('/api/admin/collections', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(form),
+      credentials: 'include',
     });
     if (res.ok) {
+      const createdCollection = await res.json();
       setForm({ name: '', slug: '', imageUrl: '' });
-      load();
+      router.push(`/collections/${createdCollection.id}`);
+      setIsNewCollectionDialogOpen(false);
+    } else {
+      if (res.status >= 400) {
+        setError(await res.json().then(data => data.error || 'Unknown error'));
+      }
+      setIsNewCollectionDialogOpen(true);
     }
   };
 
@@ -86,7 +104,12 @@ export default function Home() {
               value={form.imageUrl}
               onChange={e => setForm({ ...form, imageUrl: e.target.value })}
             />
-
+            {error && (
+              <p className="text-zinc-200 text-sm flex items-center">
+                <FiAlertTriangle className="mr-2" />
+                {error}
+              </p>
+            )}
             <button
               onClick={create}
               className="bg-emerald-600 hover:bg-emerald-700 rounded px-4 py-2 mt-4"
@@ -144,6 +167,7 @@ export default function Home() {
                 </div>
               </>
             </CollectionCard>
+            {console.log(list)}
             {list.map(collection => (
               <CollectionCard
                 key={collection.id}
