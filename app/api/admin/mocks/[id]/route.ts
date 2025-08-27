@@ -17,3 +17,10 @@ export async function PATCH(
 ) {
   return controller.updateMockRoute(req, context);
 }
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  return controller.deleteMockRoute(req, context);
+}

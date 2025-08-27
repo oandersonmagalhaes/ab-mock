@@ -1,6 +1,7 @@
 import { MockRequest } from '@/domain/value-objects/MatchResult';
 import { DomainError } from '@/domain/errors';
 import { CreateMockRouteUseCase } from '@/use-cases/mock/CreateMockRouteUseCase';
+import { DeleteMockRouteUseCase } from '@/use-cases/mock/DeleteMockRouteUseCase';
 import { GetMockRouteByIdUseCase } from '@/use-cases/mock/GetMockRouteByIdUseCase';
 import { GetMockRoutesUseCase } from '@/use-cases/mock/GetMockRoutesUseCase';
 import { ProcessMockRequestUseCase } from '@/use-cases/mock/ProcessMockRequestUseCase';
@@ -12,6 +13,7 @@ import { AuthorizationHelper } from '../helpers/AuthorizationHelper';
 export class MockController {
   constructor(
     private createMockRouteUseCase: CreateMockRouteUseCase,
+    private deleteMockRouteUseCase: DeleteMockRouteUseCase,
     private getMockRouteByIdUseCase: GetMockRouteByIdUseCase,
     private getMockRoutesUseCase: GetMockRoutesUseCase,
     private updateMockRouteUseCase: UpdateMockRouteUseCase,
@@ -159,6 +161,26 @@ export class MockController {
       );
 
       return NextResponse.json(route);
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async deleteMockRoute(
+    req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+  ): Promise<NextResponse> {
+    try {
+      const { id } = await params;
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'mock',
+        'delete'
+      );
+
+      await this.deleteMockRouteUseCase.execute(id, user.id);
+
+      return NextResponse.json({ ok: true });
     } catch (error) {
       return this.handleError(error);
     }

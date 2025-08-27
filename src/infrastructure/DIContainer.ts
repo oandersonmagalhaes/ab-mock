@@ -35,6 +35,7 @@ import { GetCollectionByIdUseCase } from '@/use-cases/collection/GetCollectionBy
 import { GetUserCollectionsUseCase } from '@/use-cases/collection/GetUserCollectionsUseCase';
 import { UpdateCollectionUseCase } from '@/use-cases/collection/UpdateCollectionUseCase';
 import { CreateMockRouteUseCase } from '@/use-cases/mock/CreateMockRouteUseCase';
+import { DeleteMockRouteUseCase } from '@/use-cases/mock/DeleteMockRouteUseCase';
 import { GetMockRouteByIdUseCase } from '@/use-cases/mock/GetMockRouteByIdUseCase';
 import { GetMockRoutesUseCase } from '@/use-cases/mock/GetMockRoutesUseCase';
 import { ProcessMockRequestUseCase } from '@/use-cases/mock/ProcessMockRequestUseCase';
@@ -74,6 +75,7 @@ export class DIContainer {
   private getUserCollectionsUseCase: GetUserCollectionsUseCase | undefined;
   private updateCollectionUseCase: UpdateCollectionUseCase | undefined;
   private createMockRouteUseCase: CreateMockRouteUseCase | undefined;
+  private deleteMockRouteUseCase: DeleteMockRouteUseCase | undefined;
   private getMockRouteByIdUseCase: GetMockRouteByIdUseCase | undefined;
   private getMockRoutesUseCase: GetMockRoutesUseCase | undefined;
   private updateMockRouteUseCase: UpdateMockRouteUseCase | undefined;
@@ -157,6 +159,10 @@ export class DIContainer {
       this.mockRouteRepository,
       this.collectionRepository,
       this.mockRuleRepository
+    );
+    this.deleteMockRouteUseCase = new DeleteMockRouteUseCase(
+      this.mockRouteRepository,
+      this.collectionRepository
     );
     this.getMockRouteByIdUseCase = new GetMockRouteByIdUseCase(
       this.mockRouteRepository,
@@ -261,6 +267,7 @@ export class DIContainer {
 
     this.mockController = new MockController(
       this.createMockRouteUseCase,
+      this.deleteMockRouteUseCase,
       this.getMockRouteByIdUseCase,
       this.getMockRoutesUseCase,
       this.updateMockRouteUseCase,
