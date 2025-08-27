@@ -21,7 +21,10 @@
       "@/ports/*": ["./src/ports/*"],
       "@/adapters/*": ["./src/adapters/*"],
       "@/use-cases/*": ["./src/use-cases/*"],
-      "@/infrastructure/*": ["./src/infrastructure/*"]
+      "@/infrastructure/*": ["./src/infrastructure/*"],
+      "@/hooks/*": ["./src/hooks/*"],
+      "@/services/*": ["./src/services/*"],
+      "@/types/*": ["./src/types/*"]
     },
     "types": ["node"],
     "plugins": [
