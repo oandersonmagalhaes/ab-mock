@@ -1,5 +1,6 @@
 import { MockRoute } from '@/domain/entities/MockRoute';
 import { MockRule } from '@/domain/entities/MockRule';
+import { NotFoundError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
 import { MockRuleRepository } from '@/ports/repositories/MockRuleRepository';
@@ -14,7 +15,7 @@ export class GenerateSwaggerUseCase {
   async execute(collectionId: string): Promise<object> {
     const collection = await this.collectionRepository.findById(collectionId);
     if (!collection) {
-      throw new Error('Collection not found');
+      throw new NotFoundError('Collection not found');
     }
 
     const routes =
@@ -51,25 +52,54 @@ export class GenerateSwaggerUseCase {
   private generateSwaggerPath(route: MockRoute, rules: MockRule[]): any {
     const responses: any = {};
 
-    responses[route.status] = {
-      description: `Default response`,
-      content: {
-        'application/json': {
-          schema: this.generateSchemaFromTemplate(route.bodyTemplate),
-          example: this.parseJsonSafely(route.bodyTemplate, {}),
-        },
-      },
-    };
+    // Group responses by status code to collect all examples
+    const responsesByStatus: {
+      [status: string]: { descriptions: string[]; examples: any[] };
+    } = {};
 
+    // Add main route response
+    if (!responsesByStatus[route.status]) {
+      responsesByStatus[route.status] = { descriptions: [], examples: [] };
+    }
     for (const rule of rules) {
       if (!rule.enabled) continue;
 
-      responses[rule.status] = {
-        description: rule.name || 'Rule response',
+      if (!responsesByStatus[rule.status]) {
+        responsesByStatus[rule.status] = { descriptions: [], examples: [] };
+      }
+      responsesByStatus[rule.status].descriptions.push(
+        rule.name || 'Rule response'
+      );
+      responsesByStatus[rule.status].examples.push({
+        name: rule.name
+          ? rule.name.toLowerCase().replace(/\s+/g, '_')
+          : `rule_${rule.id}`,
+        summary: rule.name || 'Rule response',
+        value: this.parseJsonSafely(rule.bodyTemplate, {}),
+      });
+    }
+
+    // Build responses with all examples
+    for (const [status, data] of Object.entries(responsesByStatus)) {
+      const firstExample = data.examples[0];
+      const schema = this.generateSchemaFromTemplate(
+        typeof firstExample.value === 'string'
+          ? firstExample.value
+          : JSON.stringify(firstExample.value)
+      );
+
+      responses[status] = {
+        description: data.descriptions.join(', '),
         content: {
           'application/json': {
-            schema: this.generateSchemaFromTemplate(rule.bodyTemplate),
-            example: this.parseJsonSafely(rule.bodyTemplate, {}),
+            schema,
+            examples: data.examples.reduce((acc, example) => {
+              acc[example.name] = {
+                summary: example.summary,
+                value: example.value,
+              };
+              return acc;
+            }, {} as any),
           },
         },
       };
