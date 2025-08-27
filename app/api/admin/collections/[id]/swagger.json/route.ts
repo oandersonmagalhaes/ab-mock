@@ -6,7 +6,7 @@ const controller = container.getCollectionController();
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  return controller.generateSwagger(req, params);
+  return controller.generateSwagger(req, context);
 }

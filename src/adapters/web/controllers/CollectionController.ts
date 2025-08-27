@@ -100,9 +100,10 @@ export class CollectionController {
 
   async generateSwagger(
     req: NextRequest,
-    params: { id: string }
+    context: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> {
     try {
+      const params = await context.params;
       const swagger = await this.generateSwaggerUseCase.execute(params.id);
       return NextResponse.json(swagger);
     } catch (error) {

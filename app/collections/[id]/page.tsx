@@ -68,7 +68,12 @@ export default function CollectionPage() {
           <>
             <div className="grow">
               <div className="font-mono">
-                <h1 className="text-2xl font-semibold">
+                <h1 className="text-2xl font-semibold flex gap-2 items-center">
+                  <img
+                    src={collection?.imageUrl || '/logo.png'}
+                    alt=""
+                    className="inline-block w-7 h-7 rounded-full overflow-hidden border-2 border-emerald-400/50 transition-all duration-300 object-cover group-hover:border-emerald-400"
+                  />
                   <span className="text-emerald-400 cursor-default">
                     {collection?.name}
                   </span>

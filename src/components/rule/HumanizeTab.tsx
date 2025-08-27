@@ -1,6 +1,7 @@
 import { RuleData } from '@/types/rule';
 import { BddScenarioGenerator } from '@/domain/services/BddScenarioGenerator';
 import { HumanizedConditions } from './HumanizedConditions';
+import { useCallback } from 'react';
 
 interface HumanizeTabProps {
   rule: RuleData;
@@ -8,11 +9,11 @@ interface HumanizeTabProps {
 }
 
 export function HumanizeTab({ rule, onChange }: HumanizeTabProps) {
-  const handleCopyScenario = () => {
+  const handleCopyScenario = useCallback(() => {
     const generator = new BddScenarioGenerator(rule);
     const scenarioText = generator.generate();
     navigator.clipboard.writeText(scenarioText);
-  };
+  }, [rule]);
 
   return (
     <div className="space-y-3">
@@ -32,6 +33,20 @@ interface HumanizeTabHeaderProps {
 }
 
 function HumanizeTabHeader({ rule, onChange }: HumanizeTabHeaderProps) {
+  const handleShowHeadersChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onChange({ showHeaders: e.target.checked });
+    },
+    [onChange]
+  );
+
+  const handleShowBodyChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onChange({ showBody: e.target.checked });
+    },
+    [onChange]
+  );
+
   return (
     <div className="flex items-center justify-between mb-2">
       <div className="text-xs opacity-70">BDD Scenario</div>
@@ -40,7 +55,7 @@ function HumanizeTabHeader({ rule, onChange }: HumanizeTabHeaderProps) {
           <input
             type="checkbox"
             checked={rule.showHeaders !== false}
-            onChange={e => onChange({ showHeaders: e.target.checked })}
+            onChange={handleShowHeadersChange}
             className="w-3 h-3"
           />
           Show Headers
@@ -49,7 +64,7 @@ function HumanizeTabHeader({ rule, onChange }: HumanizeTabHeaderProps) {
           <input
             type="checkbox"
             checked={rule.showBody !== false}
-            onChange={e => onChange({ showBody: e.target.checked })}
+            onChange={handleShowBodyChange}
             className="w-3 h-3"
           />
           Show Body

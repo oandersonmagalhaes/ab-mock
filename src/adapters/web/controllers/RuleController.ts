@@ -114,7 +114,7 @@ export class RuleController {
 
   async getRuleById(
     req: NextRequest,
-    params: { ruleId: string }
+    context: { params: Promise<{ ruleId: string }> }
   ): Promise<NextResponse> {
     try {
       const user = await this.authorizationHelper.requireAuth(
@@ -122,6 +122,7 @@ export class RuleController {
         'rule',
         'read'
       );
+      const params = await context.params;
       const rule = await this.getRuleByIdUseCase.execute(
         params.ruleId,
         user.id
@@ -152,7 +153,7 @@ export class RuleController {
 
   async updateRule(
     req: NextRequest,
-    params: { ruleId: string }
+    context: { params: Promise<{ ruleId: string }> }
   ): Promise<NextResponse> {
     try {
       const user = await this.authorizationHelper.requireAuth(
@@ -161,6 +162,7 @@ export class RuleController {
         'update'
       );
       const body = await req.json();
+      const params = await context.params;
 
       const rule = await this.updateMockRuleUseCase.execute(
         params.ruleId,
@@ -204,7 +206,7 @@ export class RuleController {
 
   async deleteRule(
     req: NextRequest,
-    params: { ruleId: string }
+    context: { params: Promise<{ ruleId: string }> }
   ): Promise<NextResponse> {
     try {
       const user = await this.authorizationHelper.requireAuth(
@@ -212,6 +214,7 @@ export class RuleController {
         'rule',
         'delete'
       );
+      const params = await context.params;
       await this.deleteMockRuleUseCase.execute(params.ruleId, user.id);
 
       return NextResponse.json({ ok: true });

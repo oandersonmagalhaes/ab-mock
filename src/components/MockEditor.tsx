@@ -256,8 +256,6 @@ export function MockEditor({
                     setRules(arr);
 
                     await persistOrder(arr.map((x: any) => x.id));
-                    await loadDetails();
-                    onSaved();
 
                     setDragFrom(null);
                     setDragOver(null);
@@ -289,16 +287,13 @@ export function MockEditor({
                         body: JSON.stringify(nr),
                       });
                       if (!res.ok) alert('Falha ao salvar a regra');
-                      await loadDetails();
-                      onSaved();
                     }}
                     onDelete={async () => {
                       const res = await fetch(`/api/admin/rules/${r.id}`, {
                         method: 'DELETE',
                       });
                       if (!res.ok) alert('Failed to delete rule');
-                      await loadDetails();
-                      onSaved();
+                      setRules(prev => prev.filter(rule => rule.id !== r.id));
                     }}
                   />
                 </div>
@@ -339,8 +334,6 @@ export function MockEditor({
                     arr.push(moved);
                     setRules(arr);
                     await persistOrder(arr.map((x: any) => x.id));
-                    await loadDetails();
-                    onSaved();
                     setDragFrom(null);
                     setDragOver(null);
                     setDragPos(null);
@@ -378,7 +371,7 @@ export function MockEditor({
                       }
                       await loadDetails();
                       setIsLoadingNewRule(false);
-                      onSaved();
+                      // onSaved(); // Remove to prevent infinite loop
                     }}
                   >
                     + Add New rule

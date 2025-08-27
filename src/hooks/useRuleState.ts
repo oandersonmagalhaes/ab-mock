@@ -7,15 +7,36 @@ export function useRuleState(
 ) {
   const [rule, setRule] = useState<RuleData>(initialRule);
   const onChangeRef = useRef(onChange);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   onChangeRef.current = onChange;
 
-  const updateRule = useCallback((updates: Partial<RuleData>) => {
-    setRule(currentRule => {
-      const updatedRule = { ...currentRule, ...updates };
-      onChangeRef.current?.(updatedRule);
-      return updatedRule;
-    });
+  const prevInitialRuleRef = useRef(initialRule);
+
+  if (prevInitialRuleRef.current !== initialRule) {
+    prevInitialRuleRef.current = initialRule;
+    setRule(initialRule);
+  }
+
+  const debouncedOnChange = useCallback((newRule: RuleData) => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    debounceTimeoutRef.current = setTimeout(() => {
+      onChangeRef.current?.(newRule);
+    }, 300); // 300ms debounce
   }, []);
+
+  const updateRule = useCallback(
+    (updates: Partial<RuleData>) => {
+      setRule(currentRule => {
+        const newRule = { ...currentRule, ...updates };
+        debouncedOnChange(newRule);
+        return newRule;
+      });
+    },
+    [debouncedOnChange]
+  );
 
   const updateName = useCallback(
     (name: string) => {
@@ -26,11 +47,11 @@ export function useRuleState(
 
   const toggleEnabled = useCallback(() => {
     setRule(currentRule => {
-      const updatedRule = { ...currentRule, enabled: !currentRule.enabled };
-      onChangeRef.current?.(updatedRule);
-      return updatedRule;
+      const newRule = { ...currentRule, enabled: !currentRule.enabled };
+      debouncedOnChange(newRule);
+      return newRule;
     });
-  }, []);
+  }, [debouncedOnChange]);
 
   const updateProxySettings = useCallback(
     (proxyEnabled: boolean, proxyURL?: string) => {

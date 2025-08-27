@@ -6,21 +6,21 @@ const ruleController = container.getRuleController();
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { ruleId: string } }
+  context: { params: Promise<{ ruleId: string }> }
 ) {
-  return ruleController.getRuleById(req, params);
+  return ruleController.getRuleById(req, context);
 }
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { ruleId: string } }
+  context: { params: Promise<{ ruleId: string }> }
 ) {
-  return ruleController.updateRule(req, params);
+  return ruleController.updateRule(req, context);
 }
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { ruleId: string } }
+  context: { params: Promise<{ ruleId: string }> }
 ) {
-  return ruleController.deleteRule(req, params);
+  return ruleController.deleteRule(req, context);
 }
