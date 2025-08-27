@@ -2,7 +2,7 @@
 
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function SignOutPage() {
   const { data: session, status } = useSession();
@@ -10,8 +10,13 @@ export default function SignOutPage() {
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   // If not authenticated, redirect to signin
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/auth/signin');
+    }
+  }, [status, router]);
+
   if (status === 'unauthenticated') {
-    router.push('/auth/signin');
     return null;
   }
 
@@ -29,10 +34,30 @@ export default function SignOutPage() {
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
-    await signOut({
-      redirect: true,
-      callbackUrl: '/auth/signin',
-    });
+
+    try {
+      await fetch('/api/auth/user-session', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Error destroying backend session:', error);
+    }
+
+    try {
+      await signOut({
+        redirect: true,
+        callbackUrl: '/auth/signin',
+      });
+    } catch (error) {
+      console.error('Error with NextAuth signOut:', error);
+      router.push('/auth/signin');
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   const handleCancel = () => {
