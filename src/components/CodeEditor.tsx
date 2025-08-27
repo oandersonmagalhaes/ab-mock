@@ -14,11 +14,13 @@ export function CodeEditor({
   language = 'json',
   height = 240,
   onChange,
+  disabled = false,
 }: {
   value?: string;
   language?: string;
   height?: number | string;
   onChange?: (v: string) => void;
+  disabled?: boolean;
 }) {
   const [val, setVal] = useState(value);
   const [isEditorReady, setIsEditorReady] = useState(false);
@@ -118,6 +120,7 @@ export function CodeEditor({
             acceptSuggestionOnEnter: 'off',
             tabCompletion: 'off',
             wordBasedSuggestions: 'off',
+            readOnly: disabled,
           }}
         />
       </div>
