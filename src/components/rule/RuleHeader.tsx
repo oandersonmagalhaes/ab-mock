@@ -1,5 +1,6 @@
 import { RuleData } from '@/types/rule';
 import { FiAnchor } from 'react-icons/fi';
+import { MdDragIndicator } from 'react-icons/md';
 
 interface RuleHeaderProps {
   rule: RuleData;
@@ -29,7 +30,9 @@ export function RuleHeader({
       onClick={onSelect}
       draggable={false}
     >
-      <div className="cursor-grab pr-2 text-zinc-500">⋮⋮</div>
+      <div className="cursor-grab pr-2 text-zinc-500">
+        <MdDragIndicator />
+      </div>
       <FiAnchor
         title="Proxy Enabled/Disabled"
         className={`text-${

@@ -36,6 +36,7 @@ export default function CollectionPage() {
   const handleAddMock = async () => {
     try {
       await mockService.createMock(id);
+      setSelectedMock(null);
       await loadData();
     } catch (error) {
       console.error('Failed to add mock:', error);

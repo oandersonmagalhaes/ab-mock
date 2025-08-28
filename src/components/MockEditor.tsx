@@ -275,9 +275,11 @@ export function MockEditor({
                     routeMethod={form.method}
                     routePath={form.path}
                     selected={selectedRuleId === r.id}
-                    onSelect={() =>
-                      setSelectedRuleId(selectedRuleId === r.id ? null : r.id)
-                    }
+                    onSelect={() => {
+                      if (selectedRuleId !== r.id) {
+                        setSelectedRuleId(r.id);
+                      }
+                    }}
                     index={idx}
                     onChange={async nr => {
                       setRules(prev => prev.map(x => (x.id === r.id ? nr : x)));

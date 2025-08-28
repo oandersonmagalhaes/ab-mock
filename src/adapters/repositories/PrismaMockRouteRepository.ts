@@ -13,6 +13,7 @@ export class PrismaMockRouteRepository implements MockRouteRepository {
   async findByCollection(collectionId: string): Promise<MockRoute[]> {
     const routes = await this.prisma.mockRoute.findMany({
       where: { collectionId },
+      orderBy: { createdAt: 'desc' },
     });
     return routes.map(this.mapToDomain);
   }
