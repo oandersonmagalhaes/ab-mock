@@ -1,2 +1,18 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Load nvm and use the current/default Node.js version
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# Use the version specified in .nvmrc or the current default
+if [ -f .nvmrc ]; then
+  nvm use
+else
+  # Get the current nvm version and add it to PATH
+  NODE_VERSION=$(nvm current)
+  export PATH="$HOME/.nvm/versions/node/$NODE_VERSION/bin:$PATH"
+fi
+
 pnpm lint-staged
 pnpm test
