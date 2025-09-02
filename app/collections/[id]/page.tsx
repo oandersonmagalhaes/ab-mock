@@ -87,7 +87,7 @@ export default function CollectionPage() {
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <aside className="md:col-span-1 space-y-2">
+        <aside className="md:col-span-1 space-y-2 overflow-y-auto h-[75vh]">
           {isLoading ? (
             <SidebarLoadingSkeleton />
           ) : (

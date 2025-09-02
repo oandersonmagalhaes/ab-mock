@@ -78,7 +78,7 @@ export const SearchInput = ({
       placeholder="Search by path..."
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="w-full pl-10 pr-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none focus:outline-emerald-700"
+      className="w-full pl-10 pr-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none"
     />
   </div>
 );

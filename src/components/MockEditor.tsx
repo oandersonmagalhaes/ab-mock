@@ -155,7 +155,7 @@ export function MockEditor({
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <select
-            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none  focus:outline-emerald-700"
+            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none"
             value={form.method}
             onChange={e => {
               setForm({ ...form, method: e.target.value });
@@ -173,7 +173,7 @@ export function MockEditor({
             <option value="OPTIONS">OPTIONS</option>
           </select>
           <input
-            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none  focus:outline-emerald-700"
+            className="w-full px-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/50 text-white placeholder-zinc-400 focus:outline-none"
             value={form.path}
             onChange={e => setForm({ ...form, path: e.target.value })}
             onBlur={() => {
