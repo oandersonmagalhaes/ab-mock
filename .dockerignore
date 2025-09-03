@@ -84,11 +84,11 @@ docker-compose*.yml
 jest.config.js
 jest.setup.js
 eslint.config.mjs
-postcss.config.js
-tailwind.config.ts
+# postcss.config.js
+# tailwind.config.ts
 
 # TypeScript config (if not needed in production)
-tsconfig.json
+# tsconfig.json
 
 # Prisma development database
 prisma/dev.db
