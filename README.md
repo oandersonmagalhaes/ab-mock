@@ -26,15 +26,15 @@ You can create multiple rules for a route, including slow and failure scenarios,
 
 You will define specific rules that matter, such as authorization, identifiers, etc.
 
-![Multiple rules](docs/images/step-1-complex-rules.png)
+![Multiple rules](docs/images/many-rules.png)
 
 You will define what to return when that rule matches.
 
-![Responses](docs/images/step-2-return.png)
+![Responses](docs/images/response.png)
 
 With the rule defined, a cURL will be generated to test that specific scenario.
 
-![cURL](docs/images/step-2-tab-curl.png)
+![cURL](docs/images/curl.png)
 
 - Monaco Editor with persistent state (Zustand)
 
