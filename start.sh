@@ -1,3 +1,4 @@
 #!/bin/sh
+set -e
 nginx -g 'daemon off;' &
-su -c 'cd /app && NODE_ENV=production pnpm start' jub3
+cd /app && NODE_ENV=production pnpm start
