@@ -103,8 +103,16 @@ export class CollectionController {
     context: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> {
     try {
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'collection',
+        'read'
+      );
       const params = await context.params;
-      const swagger = await this.generateSwaggerUseCase.execute(params.id);
+      const swagger = await this.generateSwaggerUseCase.execute(
+        params.id,
+        user.id
+      );
       return NextResponse.json(swagger);
     } catch (error) {
       return this.handleError(error);
