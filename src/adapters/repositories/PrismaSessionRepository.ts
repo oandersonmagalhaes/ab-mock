@@ -15,16 +15,6 @@ export class PrismaSessionRepository implements SessionRepository {
       where: { sessionToken },
     });
 
-    console.log('Session found in database:', !!session);
-    if (session) {
-      console.log('Session details:', {
-        id: session.id,
-        userId: session.userId,
-        expires: session.expires,
-        sessionToken: session.sessionToken?.substring(0, 10) + '...',
-      });
-    }
-
     return session ? this.mapToDomain(session) : null;
   }
 
