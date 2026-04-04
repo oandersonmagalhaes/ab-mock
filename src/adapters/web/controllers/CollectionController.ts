@@ -60,10 +60,14 @@ export class CollectionController {
   ): Promise<NextResponse> {
     try {
       const { id } = await params;
-      const user = await this.authorizationHelper.getOptionalUser(req);
+      const user = await this.authorizationHelper.requireAuth(
+        req,
+        'collection',
+        'read'
+      );
       const collection = await this.getCollectionByIdUseCase.execute(
         id,
-        user?.id || ''
+        user.id
       );
       return NextResponse.json(collection);
     } catch (error) {

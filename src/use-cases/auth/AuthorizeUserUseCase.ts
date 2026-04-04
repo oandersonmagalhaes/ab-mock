@@ -81,18 +81,11 @@ export class AuthorizeUserUseCase {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     action: string
   ): Promise<boolean> {
-    switch (resource) {
-      case 'collection':
-        return true; // All authenticated users can access collections
-
-      case 'mock':
-        return true; // All authenticated users can manage mocks
-
-      case 'rule':
-        return true; // All authenticated users can manage rules
-
-      default:
-        return false;
-    }
+    // Authenticated users pass the coarse-grained check for known
+    // resources. Per-resource ownership (owner vs. non-owner, private
+    // vs. public) is enforced inside each use case and must not rely
+    // on this method to be the last line of defence.
+    const knownResources = new Set(['collection', 'mock', 'rule']);
+    return knownResources.has(resource);
   }
 }
