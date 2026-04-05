@@ -102,10 +102,15 @@ export class AuthController {
         return null;
       }
 
+      const secret = process.env.NEXTAUTH_SECRET;
+      if (!secret) {
+        throw new Error('NEXTAUTH_SECRET is not configured');
+      }
+
       // Decode the JWT token
       const token = await decode({
         token: sessionToken,
-        secret: process.env.NEXTAUTH_SECRET!,
+        secret,
         salt: 'authjs.session-token',
       });
 
