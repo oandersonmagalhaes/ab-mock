@@ -1,6 +1,8 @@
 import { ProxyService } from '@/domain/services/ProxyService';
 import { MockRequest } from '@/domain/value-objects/MatchResult';
 import { MockResponse } from '@/domain/value-objects/MockResponse';
+import { promises as dns } from 'dns';
+import net from 'net';
 
 export class HttpProxyService implements ProxyService {
   async makeRequest(
@@ -8,13 +10,6 @@ export class HttpProxyService implements ProxyService {
     originalRequest: MockRequest,
     params: Record<string, string>
   ): Promise<MockResponse> {
-    console.log('HttpProxyService.makeRequest called with:', {
-      proxyURL,
-      method: originalRequest.method,
-      path: originalRequest.path,
-      params,
-    });
-
     try {
       // Replace path parameters in the proxy URL
       let targetURL = proxyURL;
@@ -24,6 +19,10 @@ export class HttpProxyService implements ProxyService {
 
       // Add query parameters to the target URL
       const url = new URL(targetURL);
+
+      // SSRF guard: only http(s) and only non-internal targets
+      await this.assertSafeTarget(url);
+
       if (originalRequest.query) {
         Object.entries(originalRequest.query).forEach(([key, value]) => {
           url.searchParams.set(key, value);
@@ -80,6 +79,84 @@ export class HttpProxyService implements ProxyService {
     }
   }
 
+  private async assertSafeTarget(url: URL): Promise<void> {
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error('Only http(s) proxy URLs are allowed');
+    }
+
+    const hostname = url.hostname;
+    if (!hostname) {
+      throw new Error('Proxy URL must have a hostname');
+    }
+
+    // Reject obvious literal targets first
+    if (this.isBlockedHostLiteral(hostname)) {
+      throw new Error('Proxy target is not allowed');
+    }
+
+    // Resolve hostnames that are not IP literals and check each address
+    if (!net.isIP(hostname)) {
+      try {
+        const records = await dns.lookup(hostname, { all: true });
+        for (const { address } of records) {
+          if (this.isBlockedIp(address)) {
+            throw new Error('Proxy target resolves to a blocked address');
+          }
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.startsWith('Proxy target')) {
+          throw err;
+        }
+        throw new Error('Failed to resolve proxy target');
+      }
+    } else if (this.isBlockedIp(hostname)) {
+      throw new Error('Proxy target is not allowed');
+    }
+  }
+
+  private isBlockedHostLiteral(hostname: string): boolean {
+    const lowered = hostname.toLowerCase();
+    if (
+      lowered === 'localhost' ||
+      lowered.endsWith('.localhost') ||
+      lowered.endsWith('.internal') ||
+      lowered.endsWith('.local')
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  private isBlockedIp(ip: string): boolean {
+    const family = net.isIP(ip);
+    if (family === 4) {
+      const parts = ip.split('.').map(Number);
+      const [a, b] = parts;
+      if (a === 10) return true;
+      if (a === 127) return true;
+      if (a === 0) return true;
+      if (a === 169 && b === 254) return true; // link-local (incl. 169.254.169.254)
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 168) return true;
+      if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+      if (a >= 224) return true; // multicast / reserved
+      return false;
+    }
+    if (family === 6) {
+      const normalized = ip.toLowerCase();
+      if (normalized === '::1' || normalized === '::') return true;
+      if (normalized.startsWith('fe80:')) return true; // link-local
+      if (normalized.startsWith('fc') || normalized.startsWith('fd'))
+        return true; // unique local
+      if (normalized.startsWith('::ffff:')) {
+        const embedded = normalized.replace('::ffff:', '');
+        if (net.isIP(embedded) === 4) return this.isBlockedIp(embedded);
+      }
+      return false;
+    }
+    return true;
+  }
+
   private filterHeaders(
     headers: Record<string, string>
   ): Record<string, string> {
@@ -87,6 +164,8 @@ export class HttpProxyService implements ProxyService {
     const headersToFilter = [
       'host',
       'connection',
+      'cookie',
+      'authorization',
       'keep-alive',
       'proxy-authenticate',
       'proxy-authorization',

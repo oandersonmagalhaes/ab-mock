@@ -1,6 +1,6 @@
 import { MockRoute } from '@/domain/entities/MockRoute';
 import { MockRule } from '@/domain/entities/MockRule';
-import { NotFoundError } from '@/domain/errors';
+import { NotFoundError, UnauthorizedError } from '@/domain/errors';
 import { CollectionRepository } from '@/ports/repositories/CollectionRepository';
 import { MockRouteRepository } from '@/ports/repositories/MockRouteRepository';
 import { MockRuleRepository } from '@/ports/repositories/MockRuleRepository';
@@ -12,10 +12,16 @@ export class GenerateSwaggerUseCase {
     private mockRuleRepository: MockRuleRepository
   ) {}
 
-  async execute(collectionId: string): Promise<object> {
+  async execute(collectionId: string, userId?: string): Promise<object> {
     const collection = await this.collectionRepository.findById(collectionId);
     if (!collection) {
       throw new NotFoundError('Collection not found');
+    }
+
+    if (collection.isPrivate && collection.ownerId !== userId) {
+      throw new UnauthorizedError(
+        'Not authorized to view swagger for this collection'
+      );
     }
 
     const routes =

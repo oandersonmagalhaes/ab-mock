@@ -77,11 +77,8 @@ export class AuthController {
       const token = await this.getNextAuthToken(req);
 
       if (!token?.sub) {
-        console.log('No valid NextAuth token found');
         return null;
       }
-
-      console.log('NextAuth token found for user:', token.email);
 
       const user = User.create({
         id: token.sub,
@@ -91,10 +88,8 @@ export class AuthController {
         emailVerified: undefined,
       });
 
-      console.log('Authorization successful for user:', user.email);
       return user;
-    } catch (error) {
-      console.error('Authorization error:', error);
+    } catch {
       return null;
     }
   }
@@ -104,23 +99,23 @@ export class AuthController {
       // Get the session token from cookies
       const sessionToken = this.extractSessionToken(req);
       if (!sessionToken) {
-        console.log('No session token found in cookies');
         return null;
       }
 
-      console.log('Found session token, attempting to decode...');
+      const secret = process.env.NEXTAUTH_SECRET;
+      if (!secret) {
+        throw new Error('NEXTAUTH_SECRET is not configured');
+      }
 
       // Decode the JWT token
       const token = await decode({
         token: sessionToken,
-        secret: process.env.NEXTAUTH_SECRET!,
+        secret,
         salt: 'authjs.session-token',
       });
 
-      console.log('Token decoded successfully:', !!token);
       return token;
-    } catch (error) {
-      console.error('Error decoding NextAuth token:', error);
+    } catch {
       return null;
     }
   }

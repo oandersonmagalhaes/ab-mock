@@ -167,7 +167,6 @@ export default function Home() {
                 </div>
               </>
             </CollectionCard>
-            {console.log(list)}
             {list.map(collection => (
               <CollectionCard
                 key={collection.id}

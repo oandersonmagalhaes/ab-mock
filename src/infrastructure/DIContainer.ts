@@ -108,7 +108,23 @@ export class DIContainer {
   private authorizationHelper: AuthorizationHelper | undefined;
 
   private constructor() {
+    this.assertRequiredEnv();
     this.initializeDependencies();
+  }
+
+  private assertRequiredEnv() {
+    if (process.env.NODE_ENV === 'test') return;
+
+    const required = ['NEXTAUTH_SECRET', 'DATABASE_URL'];
+    const missing = required.filter(key => !process.env[key]);
+    if (missing.length > 0) {
+      const message = `Missing required environment variables: ${missing.join(', ')}`;
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(message);
+      }
+      // eslint-disable-next-line no-console
+      console.warn(`[config] ${message}`);
+    }
   }
 
   public static getInstance(): DIContainer {
