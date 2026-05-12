@@ -35,7 +35,7 @@
     "date-fns": "^4.1.0",
     "handlebars": "^4.7.9",
     "monaco-editor": "^0.52.2",
-    "next": "16.2.3",
+    "next": "16.2.6",
     "next-auth": "5.0.0-beta.30",
     "pg": "^8.16.3",
     "react": "18.2.0",
